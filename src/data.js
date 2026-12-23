@@ -79,6 +79,14 @@ export const PORTS = [
   { id: 'lanternhold', stilts: { x: -700, z: 80 }, dock: { x: -700, z: 140 }, light: 0xffc060,
     // 18 × 18 m decks around the centre, and a 4 m walkway from z -10 to +50 towards the dock; both are solid
     plats: [[0, 0], [-26, -10], [24, -14], [-14, 24], [20, 20], [0, -30]], walk: { w: 4, z0: -10, z1: 50 },
+    // plank bridges, 3 m wide, between decks (by index in plats) or the walkway; from/to lie just inside
+    // each end, which is also where townsfolk step on and off. The last link joins the walkway to the
+    // centre deck it starts on, so it needs no planks.
+    bridges: [
+      { a: 0, b: 1, from: [-7, -5], to: [-19, -5] }, { a: 0, b: 2, from: [7, -7], to: [17, -7] },
+      { a: 0, b: 3, from: [-7, 7], to: [-7, 17] }, { a: 0, b: 5, from: [0, -7], to: [0, -23] },
+      { a: 'walk', b: 4, from: [0, 20], to: [13, 20] }, { a: 0, b: 'walk', from: [0, 7], to: [0, 11], hidden: true },
+    ],
     makes: ['oil'], wants: ['mackerel', 'glowsquid', 'spice'], parts: ['lantern'], nightMarket: true },
   { id: 'coralhaven', island: 'coralhaven', angle: 120, light: 0xffffff,
     makes: ['pearl'], wants: ['timber', 'pottery', 'grain', 'stone'], parts: ['bell', 'ice'] },

@@ -91,7 +91,7 @@ const en = {
   // menus
   start: 'Set sail', continue: 'Continue', newGame: 'New game', newGameSure: 'Really start over? Click again.',
   tagline: 'A cozy sea of fish, trade and old songs.',
-  controls: 'W/S or ↑/↓: sails · A/D or ←/→: steer · Space: brake · E: interact · M: chart · R: patch hull · Esc: menu. Mouse: hold left to steer, wheel for sails, right to brake.',
+  controls: 'W/S or ↑/↓: sails · A/D or ←/→: steer · Space: brake · E: interact · M: chart · R: patch hull · Esc: menu. Mouse: hold left to steer, wheel to zoom, right to brake.',
   menu: 'Paused', resume: 'Resume', language: 'Language', exportSave: 'Export save', importSave: 'Import save',
   exportHelp: 'Copy this text to keep your save or move it to another browser.', copy: 'Copy', copied: 'Copied',
   importHelp: 'Paste a save here and load it. Your current game will be replaced.', load: 'Load', badSave: 'That doesn’t look like a Shanty save.',
@@ -223,7 +223,7 @@ const de = {
 
   start: 'Leinen los', continue: 'Weiterspielen', newGame: 'Neues Spiel', newGameSure: 'Wirklich neu anfangen? Nochmal klicken.',
   tagline: 'Eine gemütliche See voller Fische, Handel und alter Lieder.',
-  controls: 'W/S oder ↑/↓: Segel · A/D oder ←/→: lenken · Leertaste: bremsen · E: interagieren · M: Karte · R: Rumpf flicken · Esc: Menü. Maus: links halten zum Lenken, Rad für Segel, rechts zum Bremsen.',
+  controls: 'W/S oder ↑/↓: Segel · A/D oder ←/→: lenken · Leertaste: bremsen · E: interagieren · M: Karte · R: Rumpf flicken · Esc: Menü. Maus: links halten zum Lenken, Rad zum Zoomen, rechts zum Bremsen.',
   menu: 'Pause', resume: 'Weiter', language: 'Sprache', exportSave: 'Spielstand exportieren', importSave: 'Spielstand importieren',
   exportHelp: 'Kopier diesen Text, um deinen Spielstand zu sichern oder in einen anderen Browser mitzunehmen.', copy: 'Kopieren', copied: 'Kopiert',
   importHelp: 'Füg hier einen Spielstand ein und lade ihn. Dein aktuelles Spiel wird ersetzt.', load: 'Laden', badSave: 'Das sieht nicht nach einem Shanty-Spielstand aus.',

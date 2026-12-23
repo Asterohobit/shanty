@@ -137,7 +137,9 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
 cv.addEventListener('pointerup', e => { if (e.button === 0) mouse.steer = false; if (e.button === 2) braking = false; });
 cv.addEventListener('contextmenu', e => e.preventDefault());
-cv.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'sail') (e.deltaY < 0 ? sailUp : sailDown)(); }, { passive: false });
+// the wheel zooms: 0 = the default, furthest view; 1 = half as far and a flatter angle
+let zoom = 0;
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0, Math.min(1, zoom - Math.sign(e.deltaY) * .12)); }, { passive: false });
 $('prompt').addEventListener('click', interact);
 
 // ---------- time ----------
@@ -632,7 +634,7 @@ function tick(ms) {
   world.frame({ x: sh.x, z: sh.z, heading: sh.heading, speed: speed(), roll: mo.ang, sail: sh.sail, type: sh.type, t: clock, dt,
     dark: L.darkness(S.t), lanternRange: L.shipStats(S).lantern, loot: S.world.loot, shoals, nearPort: np,
     sailColor: S.cosmetics.sail, flagColor: S.cosmetics.flag, fullMoon: L.isFullMoon(S.day), coveOpen: !!S.story.flags.coveFound,
-    dive: L.diveSpots(S).filter(sp => L.dist(sp, sh) < 70) });
+    dive: L.diveSpots(S).filter(sp => L.dist(sp, sh) < 70), zoom, docked: mode === 'harbor' ? here : null });
   compass(); prompt(); edgeMarkers();
   hudT -= dt;
   if (hudT <= 0) { hudT = .2; hud(); }
@@ -641,4 +643,4 @@ function tick(ms) {
 requestAnimationFrame(tick);
 
 // ponytail: test hook for headless checks, only with ?dev in the URL
-if (location.search.includes('dev')) window.dev = { L, S: () => S, set: s => { S = s; }, shoals: () => shoals, fish: () => startFishing(shoals[0]), mode: () => mode };
+if (location.search.includes('dev')) window.dev = { L, world, S: () => S, set: s => { S = s; }, shoals: () => shoals, fish: () => startFishing(shoals[0]), mode: () => mode };

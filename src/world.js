@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { ISLANDS, ROCKS, PORTS, SHIPS, MAP_EDGE, BUOYS, SAILS, FLAGS } from './data.js';
 import { islandPoly, inPoly, portGeo, seeded } from './logic.js';
+import { createLife } from './life.js';
 
 const mats = {};
 const mat = (color, extra = {}) => mats[color + JSON.stringify(extra)] ||=
@@ -129,29 +130,30 @@ export function createWorld(canvas) {
   // ---- water: a low-poly grid that follows the ship. It moves in steps of two cells, so every
   // triangle stays at the same place in the world; the waves, colours and foam are all computed
   // on the GPU from world position, so nothing jumps while sailing. ----
-  const CELL = 8, N = 72, half = N * CELL / 2, STEP = CELL * 2;
-  const pos = [], ctr = [];
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    const x0 = i * CELL - half, z0 = j * CELL - half, x1 = x0 + CELL, z1 = z0 + CELL;
-    const tris = (i + j) % 2 ? [[[x0, z0], [x0, z1], [x1, z0]], [[x1, z0], [x0, z1], [x1, z1]]]
-                             : [[[x0, z0], [x0, z1], [x1, z1]], [[x0, z0], [x1, z1], [x1, z0]]];
-    for (const tri of tris) {
-      const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cz = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
-      for (const [x, z] of tri) { pos.push(x, 0, z); ctr.push(cx, cz); }
+  function grid(N, CELL) {
+    const half = N * CELL / 2, pos = [], ctr = [];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x0 = i * CELL - half, z0 = j * CELL - half, x1 = x0 + CELL, z1 = z0 + CELL;
+      const tris = (i + j) % 2 ? [[[x0, z0], [x0, z1], [x1, z0]], [[x1, z0], [x0, z1], [x1, z1]]]
+                               : [[[x0, z0], [x0, z1], [x1, z1]], [[x0, z0], [x1, z1], [x1, z0]]];
+      for (const tri of tris) {
+        const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, cz = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+        for (const [x, z] of tri) { pos.push(x, 0, z); ctr.push(cx, cz); }
+      }
     }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('center', new THREE.Float32BufferAttribute(ctr, 2));
+    return g;
   }
-  const wgeo = new THREE.BufferGeometry();
-  wgeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  wgeo.setAttribute('center', new THREE.Float32BufferAttribute(ctr, 2));
   const lin = h => new THREE.Color(h);                 // THREE.Color converts to linear for the shader
   const wuni = {
     uTime: { value: 0 }, uDist: { value: distanceTexture(false) }, uSize: { value: DIST_SIZE },
     uShallow: { value: lin(0x5fb5b0) }, uMid: { value: lin(0x2f7f86) }, uDeep: { value: lin(0x1f5a63) }, uFoam: { value: lin(0xe8f2ee) },
   };
-  const wmat = new THREE.MeshStandardMaterial({ flatShading: true, roughness: .45, metalness: .05 });
-  wmat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, wuni);
-    const common = `uniform float uTime; uniform sampler2D uDist; uniform float uSize;
+  const waterMat = amp => { const m = new THREE.MeshStandardMaterial({ flatShading: true, roughness: .45, metalness: .05 }); m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, wuni, { uAmp: { value: amp } });
+    const common = `uniform float uTime; uniform sampler2D uDist; uniform float uSize; uniform float uAmp;
       uniform vec3 uShallow, uMid, uDeep, uFoam; varying vec3 vWorld; varying vec3 vCol; varying float vCap;
       float coast(vec2 p) { return texture(uDist, p / uSize + .5).r * 255.; }\n`;
     sh.vertexShader = common + `attribute vec2 center;
@@ -163,8 +165,8 @@ export function createWorld(canvas) {
         vec2 wxz = (modelMatrix * vec4(position, 1.)).xz;
         vec2 wc = (modelMatrix * vec4(center.x, 0., center.y, 1.)).xz;   // same for all 3 corners: flat colour per facet
         float k = clamp(coast(wc) / 120., 0., 1.), calm = .35 + .65 * smoothstep(0., 30., coast(wxz));  // flatter close to shore
-        transformed.y += waveH(wxz, uTime) + chop(wxz, uTime) * calm;
-        float hc = waveH(wc, uTime) + chop(wc, uTime) * calm, rnd = hash(floor(wc));
+        transformed.y += uAmp * (waveH(wxz, uTime) + chop(wxz, uTime) * calm);
+        float hc = uAmp * (waveH(wc, uTime) + chop(wc, uTime) * calm), rnd = hash(floor(wc));
         vCol = mix(mix(uShallow, uMid, clamp(k * 2., 0., 1.)), uDeep, clamp(k * 2. - 1., 0., 1.));
         vCol *= .92 + rnd * .12 + .05 * sin(uTime * .8 + rnd * 6.28) + hc * .12;            // shimmer, lighter crests
         float glint = pow(max(0., sin(uTime * 1.6 + rnd * 60.)), 40.) * step(.94, hash(floor(wc) + .37));
@@ -177,14 +179,29 @@ export function createWorld(canvas) {
         foam += smoothstep(.6, .85, sin(fd * .7 - uTime * 1.4)) * (1. - smoothstep(4., 16., fd)) * .65;  // rolling lines
         foam += vCap;
         vec4 diffuseColor = vec4(mix(vCol, uFoam, clamp(foam, 0., 1.) * .85), opacity);`);
-  };
-  const water = new THREE.Mesh(wgeo, wmat);
-  water.frustumCulled = false;
-  scene.add(water);
+  }; return m; };
+  // near the boat: 576 m of small wavy facets. Beyond, out to the 1000 m horizon: flat, coarse
+  // facets a little lower, so they never poke through the waves. Both move in steps of two cells.
+  const water = new THREE.Mesh(grid(72, 8), waterMat(1)), farWater = new THREE.Mesh(grid(64, 32), waterMat(0));
+  water.frustumCulled = farWater.frustumCulled = false;
+  scene.add(water, farWater);
   function updateWater(x, z, t) {
-    water.position.set(Math.round(x / STEP) * STEP, 0, Math.round(z / STEP) * STEP);
+    water.position.set(Math.round(x / 16) * 16, 0, Math.round(z / 16) * 16);
+    farWater.position.set(Math.round(x / 64) * 64, -1.6, Math.round(z / 64) * 64);
     wuni.uTime.value = t;
   }
+
+  // sky: a dome around the camera; its horizon colour is the fog colour, so the distance fades into it
+  const skyUni = { uTop: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() } };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1300, 24, 12), new THREE.ShaderMaterial({
+    uniforms: skyUni, side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: 'varying float vY; void main() { vY = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform vec3 uTop, uHorizon; varying float vY;
+      void main() { gl_FragColor = vec4(mix(uHorizon, uTop, smoothstep(0., .5, vY)), 1.);
+      #include <colorspace_fragment>
+      }`,
+  }));
+  sky.renderOrder = -1; scene.add(sky);
 
   // ---- islands, trees, villages ----
   // two sets of instanced parts: the visible world, and Granny's cove (shown once revealed)
@@ -198,6 +215,13 @@ export function createWorld(canvas) {
     walls: new Batch(new THREE.BoxGeometry(5, 4, 5).translate(0, 2, 0), mat(0xf0e4c8)),
     roofs: new Batch(new THREE.ConeGeometry(4.4, 3.6, 4).rotateY(Math.PI / 4).translate(0, 5.8, 0), mat(0xffffff)),
     wins: new Batch(new THREE.BoxGeometry(1.4, 1.4, .3).translate(0, 2.2, 2.55), windowMat),
+    chimney: new Batch(new THREE.BoxGeometry(.7, 2, .7).translate(1.3, 6.6, -1), mat(0x8a5a48)),
+    stallTable: new Batch(new THREE.BoxGeometry(3, .9, 1.4).translate(0, .45, 0), mat(0x8a6a48)),
+    post: new Batch(new THREE.CylinderGeometry(.08, .08, 2.6, 4).translate(0, 1.3, 0), mat(0x5a3d2b)),
+    awning: new Batch(new THREE.BoxGeometry(3.4, .15, 2).rotateX(.25).translate(0, 2.55, 0), mat(0xffffff)),
+    goods: new Batch(new THREE.BoxGeometry(.6, .4, .5).translate(0, 1.1, 0), mat(0xffffff)),
+    line: new Batch(new THREE.BoxGeometry(4.4, .04, .04).translate(0, 2.1, 0), mat(0xe8e2d4)),
+    cloth: new Batch(new THREE.BoxGeometry(.8, 1, .04).translate(0, 1.55, 0), mat(0xffffff)),
   });
   const main = mk(), cove = mk();
   const stilts = new Batch(new THREE.CylinderGeometry(.35, .35, 6, 5).translate(0, -1, 0), mat(0x4a3424));
@@ -228,21 +252,127 @@ export function createWorld(canvas) {
   }
 
   const ROOF = [0xc4553f, 0xd98b3a, 0x4f6f9a, 0x8a4a6a, 0x5f7d7c];
+  const PLANK = [0x8a6a48, 0x7a5a40, 0x94744e, 0x6e5038];
+  const planks = new Batch(new THREE.BoxGeometry(3, .2, .5), mat(0xffffff)), ropePosts = new Batch(new THREE.CylinderGeometry(.09, .09, 1.2, 4).translate(0, .6, 0), mat(0x4a3424));
+  const AWNING = [0xb9493a, 0xe8dcc4, 0x4f7a9a, 0xd9a441], CLOTH = [0xf2ead8, 0xb9493a, 0x4f6f9a, 0xd9a441, 0x7a8a5a, 0xe8b4b4];
+  // local offset (lx, lz) of something turned by ry, in world coordinates (same turn as three.js rotation.y)
+  const turn = (x, z, ry, lx, lz) => ({ x: x + lx * Math.cos(ry) + lz * Math.sin(ry), z: z - lx * Math.sin(ry) + lz * Math.cos(ry) });
+  // walkable ground of a town: `ok` says where the ground is, obstacles are circles
+  function area(ok, rand) {
+    const a = { houses: [], obst: [] };
+    a.free = (x, z, m = 0) => ok(x, z) && a.obst.every(o => Math.hypot(x - o.x, z - o.z) > o.r + m);
+    a.pick = () => { for (let i = 0; i < 25; i++) { const p = rand(); if (a.free(p.x, p.z, .5)) return p; } return null; };
+    a.path = (p, q) => {          // a straight walk that stays on the ground and off every obstacle
+      const n = Math.ceil(Math.hypot(q.x - p.x, q.z - p.z));
+      for (let i = 1; i < n; i++) if (!a.free(p.x + (q.x - p.x) * i / n, p.z + (q.z - p.z) * i / n)) return false;
+      return true;
+    };
+    a.route = (p, q) => a.path(p, q) ? [q] : null;   // the waypoints to walk; Lanternhold adds its bridges
+    return a;
+  }
+  const towns = [];
+  // a house: walls, roof, windows, sometimes a smoking chimney; its door is a spot people walk to
+  function house(b, town, a, x, y, z, s, ry, roof, r) {
+    b.walls.add(x, y, z, s, ry); b.roofs.add(x, y, z, s, ry, roof); b.wins.add(x, y, z, s, ry);
+    a.obst.push({ x, z, r: 3 * s });
+    a.houses.push({ door: turn(x, z, ry, 0, 2.5 * s + 1) });
+    if (r() < .55) { b.chimney.add(x, y, z, s, ry); const c = turn(x, z, ry, 1.3 * s, -s); town.chimneys.push({ x: c.x, y: y + 7.8 * s, z: c.z }); }
+  }
+  function stall(b, a, x, y, z, ry, r) {
+    b.stallTable.add(x, y, z, 1, ry);
+    for (const [lx, lz] of [[-1.4, -.8], [1.4, -.8], [-1.4, .8], [1.4, .8]]) { const q = turn(x, z, ry, lx, lz); b.post.add(q.x, y, q.z); }
+    b.awning.add(x, y, z, 1, ry, AWNING[Math.floor(r() * AWNING.length)]);
+    for (const lx of [-.9, 0, .9]) { const q = turn(x, z, ry, lx, .1); b.goods.add(q.x, y, q.z, 1, ry + r(), CLOTH[Math.floor(r() * CLOTH.length)]); }
+    a.obst.push({ x, z, r: 2.3 });
+  }
+  function washing(b, a, x, y, z, ry, r) {
+    for (const lx of [-2.2, 2.2]) { const q = turn(x, z, ry, lx, 0); b.post.add(q.x, y, q.z, .85); a.obst.push({ x: q.x, z: q.z, r: .5 }); }
+    b.line.add(x, y, z, 1, ry);
+    for (const lx of [-1.3, 0, 1.3]) if (r() < .85) { const q = turn(x, z, ry, lx, 0); b.cloth.add(q.x, y, q.z, 1, ry, CLOTH[Math.floor(r() * CLOTH.length)]); }
+    a.obst.push({ x, z, r: 1.2 });
+  }
+  // somewhere free in a ring around (cx, cz), for a prop that needs `room` metres
+  function spot(a, cx, cz, r0, r1, room, r) {
+    for (let i = 0; i < 40; i++) {
+      const an = r() * 6.28, d = r0 + r() * (r1 - r0), x = cx + Math.cos(an) * d, z = cz + Math.sin(an) * d;
+      if (a.free(x, z, room)) return { x, z };
+    }
+    return null;
+  }
   for (const p of PORTS) {
     const g = portGeo(p.id), r = seeded('village', p.id);
     if (p.stilts) {
-      // platforms on stilts around the centre, joined by walkways
-      for (const [dx, dz] of p.plats) {
+      // platforms on stilts around the centre, joined by walkways; each deck is its own little town square
+      const v = g.village, town = { id: p.id, y: 3, center: v, areas: [], people: 8, parent: scene, chimneys: [] };
+      towns.push(town);
+      // one walkable area: the decks, the walkway and the bridges between them
+      const inNode = (n, x, z) => n === 'walk' ? Math.abs(x - v.x) < 1.6 && z - v.z > p.walk.z0 && z - v.z < p.walk.z1
+        : Math.abs(x - v.x - p.plats[n][0]) < 8 && Math.abs(z - v.z - p.plats[n][1]) < 8;
+      const nodes = [...p.plats.keys(), 'walk'], nodeOf = (x, z) => nodes.find(n => inNode(n, x, z)) ?? null;
+      const W = ([x, z]) => ({ x: v.x + x, z: v.z + z });
+      const onBridge = (x, z) => p.bridges.some(b => {
+        const A = W(b.from), B = W(b.to), ex = B.x - A.x, ez = B.z - A.z, k = Math.max(0, Math.min(1, ((x - A.x) * ex + (z - A.z) * ez) / (ex * ex + ez * ez)));
+        return Math.hypot(x - A.x - ex * k, z - A.z - ez * k) < 1.1;
+      });
+      const a = area((x, z) => nodeOf(x, z) != null || onBridge(x, z), () => {
+        const n = nodes[Math.floor(r() * nodes.length)];
+        return n === 'walk' ? { x: v.x + (r() - .5) * 3, z: v.z + p.walk.z0 + r() * (p.walk.z1 - p.walk.z0) } : W([p.plats[n][0] + (r() - .5) * 15, p.plats[n][1] + (r() - .5) * 15]);
+      });
+      // deck to deck: breadth-first over the bridges, then walk to each bridge end in turn
+      a.route = (from, to) => {
+        const n0 = nodeOf(from.x, from.z), n1 = nodeOf(to.x, to.z);
+        if (n0 == null || n1 == null) return null;
+        const prev = new Map([[n0, null]]), queue = [n0];
+        while (queue.length && !prev.has(n1)) {
+          const n = queue.shift();
+          for (const b of p.bridges) for (const [x, y, e0, e1] of [[b.a, b.b, b.from, b.to], [b.b, b.a, b.to, b.from]])
+            if (x === n && !prev.has(y)) { prev.set(y, { n, e0, e1 }); queue.push(y); }
+        }
+        if (!prev.has(n1)) return null;
+        const pts = [to];
+        for (let n = n1; prev.get(n); n = prev.get(n).n) pts.unshift(W(prev.get(n).e0), W(prev.get(n).e1));
+        // each leg straight, or else via the middle of the deck it starts on (always clear of houses)
+        const out = []; let at = from;
+        for (const q of pts) {
+          if (!a.path(at, q)) {
+            const n = nodeOf(at.x, at.z), mid = n === 'walk' || n == null ? null : W(p.plats[n]);
+            if (!mid || !a.path(at, mid) || !a.path(mid, q)) return null;
+            out.push(mid);
+          }
+          out.push(q); at = q;
+        }
+        return out;
+      };
+      town.areas.push(a);
+      // the bridges: planks on two beams, with rope rails on posts
+      for (const b of p.bridges) {
+        if (b.hidden) continue;
+        const A = W(b.from), B = W(b.to), dx = B.x - A.x, dz = B.z - A.z, len = Math.hypot(dx, dz), ry = Math.atan2(dx, dz);
+        for (let d = .3; d < len; d += .62) planks.add(A.x + dx / len * d, 2.96, A.z + dz / len * d, 1, ry + (r() - .5) * .04, PLANK[Math.floor(r() * PLANK.length)]);
+        for (const side of [-1.3, 1.3]) {
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(.3, .35, len), mat(0x4a3424));
+          beam.position.set((A.x + B.x) / 2 + Math.cos(ry) * side, 2.7, (A.z + B.z) / 2 - Math.sin(ry) * side); beam.rotation.y = ry; scene.add(beam);
+          const rail = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, len, 4).rotateX(Math.PI / 2), mat(0xc9b48a));
+          rail.position.set(beam.position.x, 4.05, beam.position.z); rail.rotation.y = ry; scene.add(rail);
+          for (let d = 0; d <= len + .01; d += len / Math.max(1, Math.round(len / 4))) {
+            const q = { x: A.x + dx / len * d + Math.cos(ry) * side, z: A.z + dz / len * d - Math.sin(ry) * side };
+            ropePosts.add(q.x, 3, q.z);
+          }
+        }
+      }
+      p.plats.forEach(([dx, dz], di) => {
         const x = g.village.x + dx, z = g.village.z + dz;
         const deck = new THREE.Mesh(new THREE.BoxGeometry(18, 1, 18), mat(0x7a5a40));
         deck.position.set(x, 2.5, z); scene.add(deck);
         for (const [sx, sz] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) stilts.add(x + sx, 2, z + sz);
         lampPost(scene, x + 7, 3, z + 7);
+        a.obst.push({ x: x + 7, z: z + 7, r: .7 });
         for (let k = 0; k < 2; k++) {
           const hx = x + (k ? 4 : -4), hz = z + (k ? -3 : 3), ry = Math.floor(r() * 4) * Math.PI / 2;
-          main.walls.add(hx, 3, hz, .9, ry); main.roofs.add(hx, 3, hz, .9, ry, ROOF[Math.floor(r() * ROOF.length)]); main.wins.add(hx, 3, hz, .9, ry);
+          house(main, town, a, hx, 3, hz, .9, ry, ROOF[Math.floor(r() * ROOF.length)], r);
         }
-      }
+        if (di === 3 || di === 5) stall(main, a, x - 4, 3, z - 5.5, 0, r);   // the night market, on decks with one bridge, out of the way
+      });
       const w = p.walk, walk = new THREE.Mesh(new THREE.BoxGeometry(w.w, .6, w.z1 - w.z0), mat(0x6a4c36));
       walk.position.set(g.village.x, 2.6, g.village.z + (w.z0 + w.z1) / 2); scene.add(walk);
       lampPost(scene, g.dock.x + 3, 2.9, g.dock.z - 6);
@@ -250,17 +380,28 @@ export function createWorld(canvas) {
     }
     const isl = ISLANDS.find(i => i.id === p.island), y = isl.h - .1, inner = topPoly(isl, 4);
     const b = isl.hidden ? cove : main, tgt = isl.hidden ? coveGroup : scene;
-    if (p.hut) {        // a single house facing the pier
-      const ry = Math.PI - g.dir;   // front (+z) towards the pier
-      b.walls.add(g.village.x, y, g.village.z, 1.2, ry); b.roofs.add(g.village.x, y, g.village.z, 1.2, ry, ROOF[1]); b.wins.add(g.village.x, y, g.village.z, 1.2, ry);
-    }
+    const v = g.village, reach = p.hut ? 12 : 36;
+    const a = area((x, z) => inPoly(x, z, inner) && Math.hypot(x - v.x, z - v.z) < reach,
+      () => { const an = r() * 6.28, d = r() * reach; return { x: v.x + Math.cos(an) * d, z: v.z + Math.sin(an) * d }; });
+    const town = { id: p.id, y, center: v, areas: [a], people: p.hut ? 1 : p.home ? 3 : 7, parent: tgt, hidden: !!isl.hidden, chimneys: [] };
+    towns.push(town);
+    if (p.hut) house(b, town, a, v.x, y, v.z, 1.2, Math.PI - g.dir, ROOF[1], () => 0);   // a single house facing the pier, always smoking
     for (let k = 0, tries = 0; !p.hut && k < (p.home ? 4 : 11) && tries < 200; tries++) {
-      const a = r() * Math.PI * 2, d = 6 + r() * 26;
-      const x = g.village.x + Math.cos(a) * d, z = g.village.z + Math.sin(a) * d;
+      const an = r() * Math.PI * 2, d = 6 + r() * 26;
+      const x = v.x + Math.cos(an) * d, z = v.z + Math.sin(an) * d;
       if (!inPoly(x, z, inner)) continue;
       const ry = Math.floor(r() * 4) * Math.PI / 2, s = .9 + r() * .4;
-      b.walls.add(x, y, z, s, ry); b.roofs.add(x, y, z, s, ry, ROOF[Math.floor(r() * ROOF.length)]); b.wins.add(x, y, z, s, ry);
+      house(b, town, a, x, y, z, s, ry, ROOF[Math.floor(r() * ROOF.length)], r);
       k++;
+    }
+    // a small market in the middle, washing lines further out
+    for (let k = 0; !p.hut && k < (p.home ? 1 : 2); k++) {
+      const q = spot(a, v.x, v.z, 2, 10, 2.4, r);
+      if (q) stall(b, a, q.x, y, q.z, Math.atan2(v.x - q.x, v.z - q.z), r);
+    }
+    for (let k = 0; !p.hut && k < (p.home ? 1 : 2); k++) {
+      const q = spot(a, v.x, v.z, 8, 30, 3, r), ry = r() * 3.14;
+      if (q && a.free(turn(q.x, q.z, ry, -2.4, 0).x, turn(q.x, q.z, ry, -2.4, 0).z) && a.free(turn(q.x, q.z, ry, 2.4, 0).x, turn(q.x, q.z, ry, 2.4, 0).z)) washing(b, a, q.x, y, q.z, ry, r);
     }
     // pier from the coast to the dock
     const dx = g.dock.x - g.coast.x, dz = g.dock.z - g.coast.z, len = Math.hypot(dx, dz);
@@ -289,7 +430,8 @@ export function createWorld(canvas) {
     tgt.add(lh);
   }
   for (const k of Object.keys(main)) { main[k].build(scene); cove[k].build(coveGroup); }
-  stilts.build(scene);
+  stilts.build(scene); planks.build(scene); ropePosts.build(scene);
+  const life = createLife(scene, waveH, towns);
 
   // bell buoys through the fog to Mistreach
   const buoys = BUOYS.map(([x, z]) => {
@@ -460,25 +602,41 @@ export function createWorld(canvas) {
 
   // ---- lighting through the day ----
   const C = (h) => new THREE.Color(h);
-  const DAYC = { fog: C(0xaecfcf), sky: C(0xdff3f2), sun: C(0xfff1d6) };
-  const DUSK = { fog: C(0xd6a585), sky: C(0xf0c49a), sun: C(0xff9a5a) };
-  const NIGHT = { fog: C(0x14283f), sky: C(0x4a5f8f), sun: C(0x9aaee0) };
-  const fogC = new THREE.Color(), skyC = new THREE.Color(), sunC = new THREE.Color();
-  function light(dark, lanternRange, mist, fullMoon) {
+  // top: colour of the sky overhead (seen in the docking view); morning and evening pass through DUSK
+  const DAYC = { fog: C(0xaecfcf), sky: C(0xdff3f2), sun: C(0xfff1d6), top: C(0x6fa8d0) };
+  const DUSK = { fog: C(0xd6a585), sky: C(0xf0c49a), sun: C(0xff9a5a), top: C(0x6a5a92) };
+  const NIGHT = { fog: C(0x14283f), sky: C(0x4a5f8f), sun: C(0x9aaee0), top: C(0x070e1c) };
+  const fogC = new THREE.Color(), skyC = new THREE.Color(), sunC = new THREE.Color(), glowPos = new THREE.Vector3();
+  // camShift: how much further the camera is from the boat than at full zoom-out (negative when zoomed in);
+  // dockE: 0 = top view, 1 = docking view
+  function light(dark, lanternRange, mist, fullMoon, camShift, dockE) {
     const a = dark < .5 ? DAYC : DUSK, b = dark < .5 ? DUSK : NIGHT, k = dark < .5 ? dark * 2 : (dark - .5) * 2;
     fogC.copy(a.fog).lerp(b.fog, k); skyC.copy(a.sky).lerp(b.sky, k); sunC.copy(a.sun).lerp(b.sun, k);
     scene.fog.color.copy(fogC); scene.background.copy(fogC);
+    skyUni.uHorizon.value.copy(fogC); skyUni.uTop.value.copy(a.top).lerp(b.top, k);
     hemi.color.copy(skyC); hemi.intensity = 1.25 - dark * .6;
     sun.color.copy(sunC); sun.intensity = 2.1 - dark * 1.4 + (fullMoon ? dark * .8 : 0);
     const nightFar = 150 + lanternRange * 1.3;
-    // the camera is ~140 m from the boat: full mist keeps the boat and its surroundings faintly visible
-    scene.fog.near = (175 - dark * 50) * (1 - mist * .45);
-    scene.fog.far = Math.max(scene.fog.near + 60, (420 + (nightFar - 420) * dark) * (1 - mist * .5));
+    // top view: at full zoom-out the camera is ~145 m from the boat, and full mist keeps the boat and its
+    // surroundings faintly visible. Zooming in moves the fog along with the camera.
+    const near0 = (175 - dark * 50) * (1 - mist * .45) + camShift;
+    const far0 = Math.max(near0 + 60, (420 + (nightFar - 420) * dark) * (1 - mist * .5) + camShift);
+    // docking view: the horizon is 500 m away (350 m at night). The nearest other town is ~520 m
+    // from any dock, so it stays hidden; your own town (≤ 190 m from the camera) stays clear.
+    // In the Mistreach fog it closes in, but only so far that the town (~190 m from the camera) still shows through.
+    const near1 = 220 * (1 - mist * .3), far1 = (500 - dark * 150) * (1 - mist * .3);
+    scene.fog.near = near0 + (near1 - near0) * dockE;
+    scene.fog.far = far0 + (far1 - far0) * dockE;
     windowMat.emissiveIntensity = dark * 1.6 + .1;
     for (const m of lampMats) m.emissiveIntensity = .3 + dark * 2.5;
     lantern.intensity = dark * 2.2; lantern.distance = 20 + lanternRange * 1.2;
     portGlow.intensity = dark * 3;
-    for (const sp of glows) sp.material.opacity = Math.min(1, dark * 1.2);
+    // lamp glows ignore fog, so fade them by distance over the same range: no lighthouses through the fog
+    const fn = scene.fog.near, ff = scene.fog.far;
+    for (const sp of glows) {
+      const d = sp.getWorldPosition(glowPos).distanceTo(camera.position), k = Math.min(1, Math.max(0, (d - fn) / (ff - fn)));
+      sp.material.opacity = Math.min(1, dark * 1.2) * (1 - k * k * (3 - 2 * k));
+    }
   }
 
   function resize() {
@@ -487,7 +645,36 @@ export function createWorld(canvas) {
   }
 
   // one frame: ship pose, camera, effects
-  function frame({ x, z, heading, speed, roll = 0, sail, type, sailColor: sc, flagColor: fc, t, dark, fullMoon, lanternRange, loot, shoals, nearPort, dt, coveOpen, dive = [] }) {
+  // camera state: zoom 0 = furthest (the default view), 1 = half the distance and 20° flatter
+  let zoomK = 0, dockK = 0, dockAt = null;
+  const topPos = new THREE.Vector3(), topLook = new THREE.Vector3(), dockPos = new THREE.Vector3(), dockLook = new THREE.Vector3(), look = new THREE.Vector3();
+  const TOP_DIST = 145, TOP_ELEV = 50.6;
+  function placeCamera(x, z, zoom, docked, dt) {
+    zoomK += (zoom - zoomK) * Math.min(1, dt * 8);
+    const dist = TOP_DIST * (1 - .5 * zoomK), el = (TOP_ELEV - 20 * zoomK) * Math.PI / 180;
+    topPos.set(x, dist * Math.sin(el), z - 4 + dist * Math.cos(el)); topLook.set(x, 0, z - 4);
+    if (docked) {
+      const p = PORTS.find(p => p.id === docked), isl = ISLANDS.find(i => i.id === p.island);
+      dockAt = { ...portGeo(docked).village, h: isl ? isl.h : 3 };
+    }
+    dockK = Math.max(0, Math.min(1, dockK + (docked ? dt : -dt) / 1.4));
+    const e = dockK * dockK * (3 - 2 * dockK);
+    if (e > 0 && dockAt) {
+      // from behind the boat, looking past it at the town: the boat stands in front of the houses
+      let ux = x - dockAt.x, uz = z - dockAt.z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
+      // high enough to see over the cliff edge, far enough back that the boat sits ~15° below eye level
+      // (below the harbor menu), aimed at the town
+      const H = dockAt.h + 10, back = (H - 1) * 3.5;
+      dockPos.set(x + ux * back, H, z + uz * back);
+      dockLook.set(dockAt.x, dockAt.h + 2, dockAt.z);
+      camera.position.lerpVectors(topPos, dockPos, e); look.lerpVectors(topLook, dockLook, e);
+    } else { camera.position.copy(topPos); look.copy(topLook); }
+    camera.lookAt(look);
+    sky.position.copy(camera.position);
+    return { shift: dist - TOP_DIST, e };
+  }
+
+  function frame({ x, z, heading, speed, roll = 0, sail, type, sailColor: sc, flagColor: fc, t, dark, fullMoon, lanternRange, loot, shoals, nearPort, dt, coveOpen, dive = [], zoom = 0, docked = null }) {
     if (type + sc + fc !== shipKey) setShip(type, sc, fc);
     if (coveOpen !== coveGroup.visible) { coveGroup.visible = coveOpen; wuni.uDist.value = distanceTexture(coveOpen); }
     // buoys bob; a rung bell sends out a ring
@@ -515,8 +702,8 @@ export function createWorld(canvas) {
     for (const s of ship.sails) s.scale.y = .15 + .85 * sail / 4;
     lantern.position.set(x + Math.sin(heading) * 4, 5, z - Math.cos(heading) * 4);
     if (nearPort) portGlow.position.set(nearPort.x, 10, nearPort.z);
-    camera.position.set(x, 112, z + 88);
-    camera.lookAt(x, 0, z - 4);
+    const cam = placeCamera(x, z, zoom, docked, dt);
+    life.update({ ship: { x, z }, focus: dockK > 0 && dockAt ? dockAt : { x, z }, t, dt, dark, coveOpen });
     updateWater(x, z, t);
     syncLoot(loot, t);
     syncShoals(shoals, t);
@@ -556,7 +743,7 @@ export function createWorld(canvas) {
     }
     // the fog bank on the way to Mistreach
     const mist = Math.max(0, Math.min(1, (-z - 600) / 250)) * Math.max(0, Math.min(1, 1 - (Math.abs(x - 150) - 350) / 200));
-    light(dark, lanternRange, mist, fullMoon);
+    light(dark, lanternRange, mist, fullMoon, cam.shift, cam.e);
     renderer.render(scene, camera);
   }
 
@@ -572,5 +759,5 @@ export function createWorld(canvas) {
     return ray.ray.intersectPlane(plane, hit) ? { x: hit.x, z: hit.z } : null;
   }
 
-  return { frame, resize, project, pointerToWater, ringBuoy, ships: Object.keys(SHIPS) };
+  return { frame, resize, project, pointerToWater, ringBuoy, ships: Object.keys(SHIPS), life };
 }

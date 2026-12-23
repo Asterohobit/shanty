@@ -78,6 +78,11 @@ export function solidAt(x, z, pad = true) {
   if (Math.abs(dx) < 60 && Math.abs(dz) < 60) {   // only the decks and the walkway you can see
     if (lh.plats.some(([px, pz]) => Math.abs(dx - px) < 9 + m && Math.abs(dz - pz) < 9 + m)) return 'stilts';
     if (Math.abs(dx) < lh.walk.w / 2 + m && dz > lh.walk.z0 - m && dz < lh.walk.z1 + m) return 'stilts';
+    for (const b of lh.bridges) {
+      if (b.hidden) continue;
+      const [ax, az] = b.from, ex = b.to[0] - ax, ez = b.to[1] - az, k = Math.max(0, Math.min(1, ((dx - ax) * ex + (dz - az) * ez) / (ex * ex + ez * ez)));
+      if (Math.hypot(dx - ax - ex * k, dz - az - ez * k) < 1.5 + m) return 'stilts';
+    }
   }
   return null;
 }

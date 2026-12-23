@@ -23,7 +23,8 @@ Concept art and the earlier design notes are in `concept/index.html`. All number
 
 | Action | Keyboard | Mouse |
 |---|---|---|
-| Sail setting up or down (5 steps: stop, ¼, ½, ¾, full) | W / S or ↑ / ↓ | Wheel |
+| Sail setting up or down (5 steps: stop, ¼, ½, ¾, full) | W / S or ↑ / ↓ | |
+| Zoom: from the default top view in to half the distance, 20° flatter | | Wheel |
 | Turn | A / D or ← / → | Hold the left button: the ship steers toward the pointer |
 | Brake (drops quickly to stop) | Space | Right button |
 | Interact (dock, haul in, fish, talk) | E | Click the prompt |

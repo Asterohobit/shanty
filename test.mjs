@@ -172,6 +172,9 @@ assert.equal(L.repairPerHp(s, 'cove'), 0, 'repairs at home are free');
   assert.equal(L.solidAt(c.x + 20, c.z), null, 'open water between decks east of the centre');
   assert.equal(L.solidAt(c.x, c.z + 70), null, 'the dock is free water');
   assert.equal(L.solidAt(c.x + 45, c.z - 14), null, 'a few metres past the east deck');
+  assert.equal(L.solidAt(c.x - 13, c.z - 5), 'stilts', 'the bridge to the west deck');
+  assert.equal(L.solidAt(c.x, c.z - 15), 'stilts', 'the bridge to the north deck');
+  assert.equal(L.solidAt(c.x - 20, c.z + 10), null, 'open water between the west and south-west decks');
 }
 
 // a partial save gets its missing parts from a fresh game; garbage is refused
