@@ -631,7 +631,8 @@ function tick(ms) {
   if (mode === 'sail' && S.captain.pendingPerks > 0) offerPerk();
   if (mode === 'fish') $('fishmark').style.left = markerPos() * 100 + '%';
   const sh = S.ship, np = PORTS.map(p => L.portGeo(p.id).village).sort((a, b) => L.dist(a, sh) - L.dist(b, sh))[0];
-  world.frame({ x: sh.x, z: sh.z, heading: sh.heading, speed: speed(), roll: mo.ang, sail: sh.sail, type: sh.type, t: clock, dt,
+  world.frame({ x: sh.x, z: sh.z, heading: sh.heading, speed: mode === 'menu' || mode === 'title' ? 0 : speed(), roll: mo.ang,   // paused: the boat stands still, so do its waves
+    sail: sh.sail, type: sh.type, t: clock, dt,
     dark: L.darkness(S.t), lanternRange: L.shipStats(S).lantern, loot: S.world.loot, shoals, nearPort: np,
     sailColor: S.cosmetics.sail, flagColor: S.cosmetics.flag, fullMoon: L.isFullMoon(S.day), coveOpen: !!S.story.flags.coveFound,
     dive: L.diveSpots(S).filter(sp => L.dist(sp, sh) < 70), zoom, docked: mode === 'harbor' ? here : null });
