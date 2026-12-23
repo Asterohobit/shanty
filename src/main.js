@@ -245,16 +245,17 @@ function bell(vol, pan) {
   } catch { /* no audio: the rings still show */ }
 }
 function buoys(dt) {
-  const sh = S.ship, rung = (S.story.flags.rung ||= []);
+  const sh = S.ship, f = S.story.flags;
   chimeT -= dt;
   const chime = chimeT <= 0;
   if (chime) chimeT = 3.5;
   BUOYS.forEach(([x, z], i) => {
     const d = Math.hypot(x - sh.x, z - sh.z);
-    if (d < 22 && !rung.includes(i)) {
-      rung.push(i); S.story.flags.bells = rung.length;
+    // buoys are numbered south to north; progress is the furthest one rung, so skipped ones never matter
+    if (d < 22 && i + 1 > (f.bells || 0)) {
+      f.bells = i + 1;
       world.ringBuoy(i, clock); bell(.35, 0);
-      toast(t('bellRung', { n: rung.length }));
+      toast(t('bellRung', { n: f.bells }));
     }
     if (chime && d < 320) {                  // a distant chime, panned toward the buoy
       world.ringBuoy(i, clock - i * .3);
@@ -550,7 +551,10 @@ const compassEls = [...$('compass').querySelectorAll('span')];
 function wrapDeg(d) { return ((d + 540) % 360) - 180; }
 function questTarget() {
   const step = STORY[L.storyIndex(S)];
-  if (step?.buoys) { const rung = S.story.flags.rung || []; const i = BUOYS.findIndex((_, i) => !rung.includes(i)); if (i >= 0) return { x: BUOYS[i][0], z: BUOYS[i][1] }; }
+  if (step?.buoys) {   // the next buoy north of the furthest one rung
+    const b = BUOYS[S.story.flags.bells || 0];
+    if (b) return { x: b[0], z: b[1] };
+  }
   const tg = step?.target || S.missions.active[0]?.to;
   return typeof tg === 'string' ? L.portGeo(tg).dock : tg;
 }

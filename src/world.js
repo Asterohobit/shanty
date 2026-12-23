@@ -450,6 +450,13 @@ export function createWorld(canvas) {
     scene.add(m); return { m, life: 0 };
   });
   let wakeI = 0, wakeTimer = 0;
+  // bow waves: thin foam crests that peel off both sides of the bow and drift outward
+  const bowGeo = new THREE.PlaneGeometry(1, .3).rotateX(-Math.PI / 2);
+  const bow = Array.from({ length: 48 }, () => {
+    const m = new THREE.Mesh(bowGeo, new THREE.MeshBasicMaterial({ color: 0xeef6f2, transparent: true, opacity: 0, depthWrite: false }));
+    scene.add(m); return { m, life: 0, vx: 0, vz: 0, k: 0 };
+  });
+  let bowI = 0, bowTimer = 0, bowSide = 1;
 
   // ---- lighting through the day ----
   const C = (h) => new THREE.Color(h);
@@ -464,8 +471,9 @@ export function createWorld(canvas) {
     hemi.color.copy(skyC); hemi.intensity = 1.25 - dark * .6;
     sun.color.copy(sunC); sun.intensity = 2.1 - dark * 1.4 + (fullMoon ? dark * .8 : 0);
     const nightFar = 150 + lanternRange * 1.3;
-    scene.fog.near = (175 - dark * 50) * (1 - mist * .7);
-    scene.fog.far = (420 + (nightFar - 420) * dark) * (1 - mist * .62);
+    // the camera is ~140 m from the boat: full mist keeps the boat and its surroundings faintly visible
+    scene.fog.near = (175 - dark * 50) * (1 - mist * .45);
+    scene.fog.far = Math.max(scene.fog.near + 60, (420 + (nightFar - 420) * dark) * (1 - mist * .5));
     windowMat.emissiveIntensity = dark * 1.6 + .1;
     for (const m of lampMats) m.emissiveIntensity = .3 + dark * 2.5;
     lantern.intensity = dark * 2.2; lantern.distance = 20 + lanternRange * 1.2;
@@ -519,6 +527,27 @@ export function createWorld(canvas) {
       const w = wake[wakeI++ % wake.length], back = ship.length * .5;
       w.m.position.set(x - Math.sin(heading) * back + (Math.random() - .5) * 2, y + .5, z + Math.cos(heading) * back + (Math.random() - .5) * 2);
       w.life = 1;
+    }
+    // bow waves: a faint lapping at rest, a V of crests when sailing
+    bowTimer -= dt;
+    if (bowTimer <= 0) {
+      const k = Math.min(1, speed / 6), fx = Math.sin(heading), fz = -Math.cos(heading), rx = -fz, rz = fx;
+      bowTimer = speed > .5 ? Math.max(.05, .35 / speed) : .7;
+      bowSide = -bowSide;
+      const b = bow[bowI++ % bow.length], fwd = ship.length * (.15 + .25 * k), side = ship.length * .12;
+      b.m.position.set(x + fx * fwd + rx * side * bowSide, y + .45, z + fz * fwd + rz * side * bowSide);
+      const out = .6 + speed * .3;                       // outward drift; the boat itself sails on and leaves the V
+      b.vx = rx * bowSide * out; b.vz = rz * bowSide * out;
+      const ax = -fx + rx * bowSide * .45, az = -fz + rz * bowSide * .45;   // crest lies along the V's arm
+      b.m.rotation.y = Math.atan2(-az, ax);
+      b.k = .12 + .5 * k; b.life = 1;
+    }
+    for (const b of bow) if (b.life > 0) {
+      b.life -= dt * .55;
+      b.m.position.x += b.vx * dt; b.m.position.z += b.vz * dt;
+      b.m.position.y = waveH(b.m.position.x, b.m.position.z, t) + .45;
+      b.m.material.opacity = Math.max(0, Math.sin(Math.PI * Math.min(1, b.life * 1.2))) * b.k;
+      b.m.scale.set(1.5 + (1 - b.life) * (2 + b.k * 6), 1, 1 + (1 - b.life) * .8);
     }
     for (const w of wake) if (w.life > 0) {
       w.life -= dt * .5;
