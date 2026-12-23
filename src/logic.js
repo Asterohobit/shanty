@@ -59,7 +59,6 @@ export function portGeo(id) {           // { dock, village, dir } for a port
   const at = d => ({ x: isl.x + Math.sin(a) * d, z: isl.z - Math.cos(a) * d });
   return (portCache[id] = { dock: at(rc + 14), coast: at(rc - 2), village: at(rc * .5), dir: a });
 }
-export const LANTERN_RADIUS = 46;
 
 // Granny's cove is not part of the world until it has been revealed.
 let coveOpen = false;
@@ -75,8 +74,11 @@ export function solidAt(x, z, pad = true) {
     if (Math.abs(x - isl.x) < isl.r * 1.6 && Math.abs(z - isl.z) < isl.r * 1.6 && inPoly(x, z, set[i])) return 'island';
   }
   for (const [rx, rz, rr] of ROCKS) if (Math.hypot(x - rx, z - rz) < rr + (pad ? 3 : 0)) return 'rock';
-  const s = port('lanternhold').stilts;
-  if (Math.hypot(x - s.x, z - s.z) < LANTERN_RADIUS) return 'stilts';
+  const lh = port('lanternhold'), dx = x - lh.stilts.x, dz = z - lh.stilts.z, m = pad ? 2 : 0;
+  if (Math.abs(dx) < 60 && Math.abs(dz) < 60) {   // only the decks and the walkway you can see
+    if (lh.plats.some(([px, pz]) => Math.abs(dx - px) < 9 + m && Math.abs(dz - pz) < 9 + m)) return 'stilts';
+    if (Math.abs(dx) < lh.walk.w / 2 + m && dz > lh.walk.z0 - m && dz < lh.walk.z1 + m) return 'stilts';
+  }
   return null;
 }
 export function coastDistance(x, z) {   // rough distance to the nearest coast (for shallows, driftwood, fish)
@@ -450,10 +452,14 @@ export function loadSave(text) {              // returns a save or null; never t
   try {
     const s = JSON.parse(text);
     if (!s || s.v !== 1 || !SHIPS[s.ship?.type] || !Array.isArray(s.cargo)) return null;
-    // fields added after the first version
-    s.world.hunts ||= []; s.world.looted ||= [];
+    // fill whatever is missing (older or hand-edited saves) from a fresh game, one level deep
+    const d = newSave(s.seed);
+    for (const k in d) {
+      if (s[k] == null || typeof s[k] !== typeof d[k]) s[k] = d[k];
+      else if (typeof d[k] === 'object' && !Array.isArray(d[k])) for (const j in d[k]) if (s[k][j] == null) s[k][j] = d[k][j];
+    }
+    if (!Number.isFinite(s.ship.x) || !Number.isFinite(s.ship.z) || !Number.isFinite(s.day) || !Number.isFinite(s.t)) return null;
     for (const m of s.missions.active) if (m.due < DAY_SEC) delete m.due;   // old saves: due was a day number
-    s.cosmetics ||= { sail: 'cream', flag: 'coral', owned: ['sail.cream', 'flag.coral'] };
     return s;
   } catch { return null; }
 }

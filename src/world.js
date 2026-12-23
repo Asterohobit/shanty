@@ -1,7 +1,7 @@
 // Everything three.js: building the hand-made map, ships, loot meshes, water and lighting.
 import * as THREE from 'three';
 import { ISLANDS, ROCKS, PORTS, SHIPS, MAP_EDGE, BUOYS, SAILS, FLAGS } from './data.js';
-import { islandPoly, inPoly, portGeo, seeded, LANTERN_RADIUS } from './logic.js';
+import { islandPoly, inPoly, portGeo, seeded } from './logic.js';
 
 const mats = {};
 const mat = (color, extra = {}) => mats[color + JSON.stringify(extra)] ||=
@@ -232,8 +232,7 @@ export function createWorld(canvas) {
     const g = portGeo(p.id), r = seeded('village', p.id);
     if (p.stilts) {
       // platforms on stilts around the centre, joined by walkways
-      const plats = [[0, 0], [-26, -10], [24, -14], [-14, 24], [20, 20], [0, -30]];
-      for (const [dx, dz] of plats) {
+      for (const [dx, dz] of p.plats) {
         const x = g.village.x + dx, z = g.village.z + dz;
         const deck = new THREE.Mesh(new THREE.BoxGeometry(18, 1, 18), mat(0x7a5a40));
         deck.position.set(x, 2.5, z); scene.add(deck);
@@ -244,8 +243,8 @@ export function createWorld(canvas) {
           main.walls.add(hx, 3, hz, .9, ry); main.roofs.add(hx, 3, hz, .9, ry, ROOF[Math.floor(r() * ROOF.length)]); main.wins.add(hx, 3, hz, .9, ry);
         }
       }
-      const walk = new THREE.Mesh(new THREE.BoxGeometry(4, .6, 60), mat(0x6a4c36));
-      walk.position.set(g.village.x, 2.6, g.village.z + 20); scene.add(walk);
+      const w = p.walk, walk = new THREE.Mesh(new THREE.BoxGeometry(w.w, .6, w.z1 - w.z0), mat(0x6a4c36));
+      walk.position.set(g.village.x, 2.6, g.village.z + (w.z0 + w.z1) / 2); scene.add(walk);
       lampPost(scene, g.dock.x + 3, 2.9, g.dock.z - 6);
       continue;
     }
@@ -544,5 +543,5 @@ export function createWorld(canvas) {
     return ray.ray.intersectPlane(plane, hit) ? { x: hit.x, z: hit.z } : null;
   }
 
-  return { frame, resize, project, pointerToWater, ringBuoy, ships: Object.keys(SHIPS), lanternRadius: LANTERN_RADIUS };
+  return { frame, resize, project, pointerToWater, ringBuoy, ships: Object.keys(SHIPS) };
 }

@@ -77,6 +77,8 @@ export const PORTS = [
   { id: 'pinecove', island: 'pinecove', angle: 235, light: 0x66ff88,
     makes: ['timber'], wants: ['salt', 'cloth'], parts: ['rudder', 'hull'], shipyard: true },
   { id: 'lanternhold', stilts: { x: -700, z: 80 }, dock: { x: -700, z: 140 }, light: 0xffc060,
+    // 18 × 18 m decks around the centre, and a 4 m walkway from z -10 to +50 towards the dock; both are solid
+    plats: [[0, 0], [-26, -10], [24, -14], [-14, 24], [20, 20], [0, -30]], walk: { w: 4, z0: -10, z1: 50 },
     makes: ['oil'], wants: ['mackerel', 'glowsquid', 'spice'], parts: ['lantern'], nightMarket: true },
   { id: 'coralhaven', island: 'coralhaven', angle: 120, light: 0xffffff,
     makes: ['pearl'], wants: ['timber', 'pottery', 'grain', 'stone'], parts: ['bell', 'ice'] },

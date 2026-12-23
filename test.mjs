@@ -164,4 +164,25 @@ assert.equal(L.repairPerHp(s, 'cove'), 0, 'repairs at home are free');
   assert.equal(L.expireMissions(c).length, 0, 'no limit never expires');
 }
 
+// Lanternhold collides with its decks and walkway, not a big circle around them
+{
+  const c = { x: -700, z: 80 };
+  assert.equal(L.solidAt(c.x, c.z), 'stilts', 'centre deck');
+  assert.equal(L.solidAt(c.x, c.z + 30), 'stilts', 'walkway');
+  assert.equal(L.solidAt(c.x + 20, c.z), null, 'open water between decks east of the centre');
+  assert.equal(L.solidAt(c.x, c.z + 70), null, 'the dock is free water');
+  assert.equal(L.solidAt(c.x + 45, c.z - 14), null, 'a few metres past the east deck');
+}
+
+// a partial save gets its missing parts from a fresh game; garbage is refused
+{
+  const p = L.loadSave(JSON.stringify({ v: 1, day: 3, t: 10, ship: { type: 'sloop', x: 5, z: 6, heading: 0, sail: 0, hp: 90 }, cargo: [] }));
+  assert.ok(p && p.world.seen.length && p.captain.perks && p.missions.active && p.cosmetics.owned.length);
+  assert.equal(p.ship.type, 'sloop');
+  const bare = L.loadSave('{"v":1,"ship":{"type":"sloop"},"cargo":[]}');
+  assert.ok(Number.isFinite(bare.ship.x) && bare.day === 1, 'no position or clock: start at Saltmere');
+  assert.equal(L.loadSave('{"v":1,"ship":{"type":"sloop","x":"a","z":0},"cargo":[]}'), null, 'a broken position is refused');
+  assert.equal(L.loadSave('not json'), null);
+}
+
 console.log('all checks passed');

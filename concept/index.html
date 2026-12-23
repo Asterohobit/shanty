@@ -506,10 +506,11 @@ buy = price × 1.1   sell = price × 0.9   (Haggler perk and reputation narrow t
 <h2 id="time">Day &amp; night: one day takes 16 minutes</h2>
 <div class="day" id="dayb"></div>
 <div class="scroll"><table class="stack"><thead><tr><th>Phase</th><th>What changes</th></tr></thead><tbody id="phases"></tbody></table></div>
-<p>A full moon comes every 8th night. Missions run on in-game days, and the clock only moves while the game tab is open, so nothing spoils while you're away.</p>
+<p>A full moon comes every 8th night. Most missions have no time limit; the few that do count days from when you accept them. The clock only moves while the game tab is open, so nothing spoils while you're away.</p>
 
 <h2 id="save">Save state: everything lives in the browser</h2>
 <p>One JSON object goes into <code>localStorage</code> under <code>shanty.save.v1</code>. It is written every 10 seconds and when the page hides (<code>visibilitychange</code> / <code>pagehide</code>). Anything that can be rebuilt is left out: mission offers come from seed + day, and market stock is stored only for goods you've traded, then drifted back from its timestamp when you next arrive. The version number lets later builds convert old saves.</p>
+<p>The example below is a real save from the middle of verse 4: a sloop with a diving bell, off Coralhaven. Copy it, press <kbd>Esc</kbd> in the game, paste it under <b>Import save</b> and press <b>Load</b>.</p>
 <p><button id="cp">Copy example</button></p>
 <pre><code id="json"></code></pre>
 <p><strong>Embedding:</strong> host the game on your own site and embed it with an <code>&lt;iframe&gt;</code>. Browsers keep an iframe's storage separate for each site it's embedded on, so saves follow your site. Add “Export save” and “Import save” buttons that copy and paste this JSON as text, so players can move between browsers.</p>
@@ -661,22 +662,7 @@ $('phases').innerHTML = phases.map(p => `<tr><td><b>${p[0]}</b></td><td>${p[4]}<
   $('mesh').innerHTML = out;
 }
 
-const save = {
-  v: 1, savedAt: '2026-12-23T14:20:00Z',
-  time: { day: 12, minute: 860 },
-  ship: { type: 'sloop', x: 412.5, z: -88.2, heading: 1.31, sails: 0.75, hull: 82 },
-  upgrades: { sails: 1, rudder: 0, hull: 1, hold: 2, ice: 0, lantern: 1, spyglass: 0, net: 1, bell: 0 },
-  cosmetics: { sail: 'cream', flag: 'coral-star', owned: ['cream', 'coral-star', 'ship-cat'] },
-  captain: { xp: 1840, level: 4, perks: ['haggler', 'oldSalt', 'nightOwl'] },
-  coins: 1240,
-  cargo: [{ id: 'salt', n: 12 }, { id: 'mackerel', n: 6, caughtDay: 11 }],
-  rep: { saltmere: 42, pinecove: 18 },
-  markets: { pinecove: { salt: { stock: 31, at: [12, 855] } } },
-  missions: { active: [{ id: 'pinecove-12-0', type: 'delivery', good: 'timber', n: 15, to: 'sunspire', dueDay: 15, reward: 180 }], done: 9 },
-  story: { verse: 2, flags: ['firstSale', 'metHarborMaster'] },
-  world: { seed: 7741, rng: 90321, treasures: [{ x: 530, z: 40, kind: 'crate', until: [13, 300] }], looted: ['chest-reef-2'], seen: ['saltmere', 'pinecove', 'whale-rock'] },
-  settings: { steering: 'keys', volume: 0.7 }
-};
+const save = {"v":1,"day":12,"t":403,"seed":7741,"rng":4103151446,"ship":{"type":"sloop","x":-291,"z":-546,"heading":2.6,"sail":2,"hp":84},"upgrades":{"sails":1,"rudder":0,"hull":0,"hold":1,"ice":0,"lantern":1,"spyglass":0,"net":1,"bell":1},"upgradeSpend":1650,"captain":{"xp":1840,"perks":["haggler","nightOwl","beachcomber"],"pendingPerks":0},"coins":940,"cargo":[{"id":"salt","n":8},{"id":"mackerel","n":5,"day":12},{"id":"pearl","n":1},{"id":"driftwood","n":4}],"rep":{"saltmere":120,"pinecove":75,"lanternhold":40,"coralhaven":15},"markets":{},"missions":{"active":[{"id":"coralhaven-12-1","type":"fishing","good":"sardine","n":3,"to":"sunspire","reward":191}],"taken":{"coralhaven-12-1":1},"done":9},"story":{"flags":{"sailed":true,"crate":true,"fish":true,"soldFish":true,"pinecoveSalt":true,"lanternNight":true,"coralArrive":true}},"world":{"loot":[{"id":3,"kind":"crate","x":-490,"z":-518,"until":12234},{"id":4,"kind":"drift","x":-478,"z":-583,"until":12618},{"id":5,"kind":"bottle","x":-428,"z":-676,"until":12650}],"seen":["saltmere","kelp","pinecove","whalerock","isle-w","palm","lanternhold","birch","coralhaven","flint"],"nextId":6,"hunts":[{"id":"h2","chest":"deep-3","x":900,"z":-100,"place":"sunspire","dir":"sw","deep":true},{"id":"h2","chest":"deep-3","x":900,"z":-100,"place":"sunspire","dir":"sw","deep":true}],"looted":[]},"cosmetics":{"sail":"crimson","flag":"coral","owned":["sail.cream","flag.coral","sail.crimson"]},"settings":{"lang":"en"}};
 const txt = JSON.stringify(save, null, 2);
 $('json').textContent = txt;
 $('cp').addEventListener('click', async () => {
