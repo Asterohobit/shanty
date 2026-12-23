@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shanty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+<style>
+:root{--panel:rgba(15,28,30,.78);--ink:#efe6d2;--mute:#b9b3a3;--accent:#e8a27a;--good:#8fcf7a;--bad:#ff7a5c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c1a2a;color:var(--ink);font:15px/1.4 Nunito,system-ui,sans-serif;user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(8,18,22,.55))}
+.hud{position:fixed;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.pill{background:var(--panel);border-radius:10px;padding:8px 12px;font-family:Fredoka,sans-serif;font-weight:600;font-size:16px}
+#tl{top:12px;left:12px;max-width:min(360px,60vw)}#tr{top:12px;right:12px;align-items:flex-end}
+#bl{bottom:12px;left:12px}#br{bottom:12px;right:12px;align-items:flex-end}
+#coins::before,.coin{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:#d9ab4a;margin-right:6px;vertical-align:-2px}
+#qv{color:var(--accent);font-size:13px}#qt{font-size:15px}
+.bar{height:8px;border-radius:4px;background:#33494c;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:#c99c7c}
+#hullbar i{background:var(--good)}
+#sailbars{display:inline-flex;gap:4px;margin-left:8px;vertical-align:-3px}#sailbars i{width:18px;height:14px;border-radius:3px;background:#33494c}#sailbars i.on{background:#7fc6c2}
+#compass{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(360px,46vw);height:30px;background:var(--panel);border-radius:15px;overflow:hidden;pointer-events:none;font-family:Fredoka;font-weight:600}
+#compass span{position:absolute;top:5px;transform:translateX(-50%);font-size:14px;color:var(--mute)}#compass span.n{color:var(--accent)}
+#compass b{position:absolute;top:0;width:10px;height:10px;transform:translateX(-50%) rotate(45deg);top:-5px;background:var(--accent)}
+#compass:after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:8px;background:var(--ink)}
+#damaged{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#7d2b1f;padding:8px 14px;border-radius:10px;font-weight:800;display:none;pointer-events:none;text-align:center}
+#prompt{position:fixed;transform:translate(-50%,-100%);background:var(--panel);border-radius:10px;padding:6px 12px 6px 6px;font-family:Fredoka;font-weight:600;display:none;pointer-events:none;white-space:nowrap}
+kbd{display:inline-block;min-width:24px;text-align:center;background:var(--ink);color:#0f1c1e;border-radius:6px;padding:1px 6px;margin-right:8px;font-family:Fredoka;font-weight:700}
+#toasts{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(560px,90vw)}
+#toasts div{background:var(--panel);padding:8px 14px;border-radius:10px;text-align:center;animation:fade 4s forwards}
+@keyframes fade{0%{opacity:0;transform:translateY(8px)}8%,80%{opacity:1;transform:none}100%{opacity:0}}
+.edge{position:fixed;width:22px;height:22px;transform:translate(-50%,-50%) rotate(45deg);background:#fff2a0;border-radius:3px;box-shadow:0 0 12px #fff2a0;pointer-events:none;opacity:.85}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,14,18,.45);padding:12px}
+.ov.show{display:flex}
+.card{background:#16282b;border:1px solid #2f4a4d;border-radius:16px;padding:20px;width:min(760px,100%);max-height:calc(100vh - 24px);overflow:auto;user-select:text}
+h1,h2,h3{font-family:Fredoka,sans-serif;margin:0 0 8px;line-height:1.1}h1{font-size:48px}h2{font-size:28px}h3{font-size:18px;margin-top:14px}
+p{margin:0 0 10px}.mute{color:var(--mute)}
+button{font:inherit;font-weight:800;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--accent);color:#1a1410;cursor:pointer}
+button:disabled{background:#3a4a4c;color:#8a9696;cursor:default}button.ghost{background:#2b4144;color:var(--ink)}
+button:focus-visible{outline:3px solid #fff2a0;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tabs button{background:#2b4144;color:var(--ink)}.tabs button.on{background:var(--accent);color:#1a1410}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left;border-bottom:1px solid #2a4044;vertical-align:middle}th{font-family:Fredoka;font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;margin-left:6px;background:#3d6b4a}.tag.w{background:#9a4a32}
+.item{background:#1f3437;border-radius:12px;padding:10px 12px;margin:6px 0;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.item small{display:block;color:var(--mute)}
+#fishbar{position:relative;height:34px;border-radius:10px;background:#0f1c1e;margin:16px 0;overflow:hidden}
+#fishzone{position:absolute;top:0;bottom:0;background:#4f8f5a}#fishmark{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:var(--ink);border-radius:3px}
+#chartc{width:min(80vh,92vw);height:auto;aspect-ratio:1;border-radius:12px;display:block}
+textarea{width:100%;height:110px;font:12px/1.4 ui-monospace,monospace;background:#0f1c1e;color:var(--ink);border:1px solid #2f4a4d;border-radius:8px;padding:8px}
+#title .card{text-align:center;background:rgba(22,40,43,.92)}
+@media (max-width:600px){.pill{font-size:14px;padding:6px 9px}h1{font-size:38px}#compass{top:auto;bottom:62px}}
+@media (prefers-reduced-motion:reduce){#toasts div{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Shanty game view"></canvas>
+<div id="vig"></div>
+
+<div class="hud" id="tl"><div class="pill" id="coins">0</div><div class="pill"><div id="qv"></div><div id="qt"></div></div></div>
+<div id="compass"></div>
+<div class="hud" id="tr"><div class="pill" id="clock"></div><div class="pill" id="captain"></div></div>
+<div class="hud" id="bl">
+  <div class="pill"><span id="hold"></span><div class="bar" id="holdbar"><i></i></div></div>
+  <div class="pill"><span id="hull"></span><div class="bar" id="hullbar"><i></i></div></div>
+</div>
+<div class="hud" id="br"><div class="pill"><span data-i18n="sails"></span><span id="sailbars"><i></i><i></i><i></i><i></i></span></div></div>
+<div id="damaged"></div>
+<div id="prompt"><kbd>E</kbd><span id="promptt"></span></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="edges"></div>
+
+<div class="ov show" id="title"><div class="card">
+  <h1>Shanty</h1>
+  <p data-i18n="tagline"></p>
+  <div class="row" style="justify-content:center;margin:16px 0">
+    <button id="play"></button><button class="ghost" id="fresh" data-i18n="newGame"></button>
+  </div>
+  <div class="row" style="justify-content:center" id="langs1"></div>
+  <p class="mute" style="margin-top:14px" data-i18n="controls"></p>
+</div></div>
+
+<div class="ov" id="fish"><div class="card">
+  <h2 data-i18n="fishTitle"></h2>
+  <p class="mute" data-i18n="fishHelp"></p>
+  <div id="fishbar"><div id="fishzone"></div><div id="fishmark"></div></div>
+  <p id="fishinfo"></p>
+</div></div>
+
+<div class="ov" id="dive"><div class="card"><h2 data-i18n="diving"></h2><div class="bar" id="divebar"><i></i></div></div></div>
+
+<div class="ov" id="harbor"><div class="card" id="harborc"></div></div>
+
+<div class="ov" id="menu"><div class="card">
+  <h2 data-i18n="menu"></h2>
+  <div class="row"><button id="resume" data-i18n="resume"></button></div>
+  <div id="cosm"></div>
+  <h3 data-i18n="language"></h3><div class="row" id="langs2"></div>
+  <h3 data-i18n="exportSave"></h3><p class="mute" data-i18n="exportHelp"></p>
+  <textarea id="exp" readonly></textarea><div class="row"><button class="ghost" id="copy" data-i18n="copy"></button></div>
+  <h3 data-i18n="importSave"></h3><p class="mute" data-i18n="importHelp"></p>
+  <textarea id="imp"></textarea><div class="row"><button class="ghost" id="load" data-i18n="load"></button><span id="impmsg"></span></div>
+  <h3 data-i18n="newGame"></h3><div class="row"><button class="ghost" id="restart" data-i18n="newGame"></button></div>
+  <p class="mute" style="margin-top:14px" data-i18n="controls"></p>
+</div></div>
+
+<div class="ov" id="perk"><div class="card"><h2 data-i18n="perkTitle"></h2><div id="perks"></div></div></div>
+
+<div class="ov" id="chart"><div class="card" style="width:auto"><h2 data-i18n="chart"></h2><p class="mute" data-i18n="chartHelp"></p><div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><canvas id="chartc" width="900" height="900"></canvas><div id="riddles" style="max-width:260px"></div></div></div></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

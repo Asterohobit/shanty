@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shanty concept</title>
+<meta name="claude:search" content="Concept art and game design document for Shanty, a cozy low-poly sailing, fishing and trading browser game seen from a tilted top-down camera. Illustrated mock-ups, including a moody foggy dusk scene in a Dredge-like atmosphere, of the sea, a night stilt city, a harbor market with mission board and a shipyard, followed by tables for goods, loot, prices, missions, ship classes, hull repair, ship upgrades, the day-night cycle and the browser save format.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f2238);--ink:light-dark(#173042,#e8f2f5);--mute:light-dark(#4d6675,#a9c2cc);--sea:#1b8fa3;--sand:#f3d38f;--coral:#ff6b4a;--card:light-dark(#eef8f9,#16304a);--line:light-dark(#cfe5e9,#26486a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(40px,6vw,52px)}h2{font-size:clamp(28px,4vw,36px);margin-top:1.6em}h3{font-size:21px;margin-top:1.2em}
+p,li{max-width:70ch}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{background:var(--sea);color:#fff;padding:28px 0 0}
+header p{font-size:18px;margin:0 0 18px;opacity:.95}
+header svg{display:block;width:100%;height:auto;border-radius:18px 18px 0 0}
+svg text{font-family:Fredoka,Nunito,sans-serif}
+.lead{background:var(--sand);color:#3a2a14;padding:28px 0}
+.lead p{font-size:18px;margin:0 0 16px}
+.loop{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.loop li{flex:1 1 150px;background:#fffaf0;border-radius:14px;padding:10px 14px;font-weight:600;position:relative}
+.loop b{display:block;font-family:Fredoka;font-size:19px;color:#c2431f}
+nav.scroll{display:flex;gap:6px;padding:10px 0;white-space:nowrap;border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;background:var(--card);font-weight:600}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+figure{margin:24px 0}figure svg{width:100%;height:auto;display:block;border-radius:18px}
+figcaption{color:var(--mute);margin-top:8px;max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--card);border-radius:16px;padding:16px 18px}
+.card h3{margin:0 0 6px}.card p{margin:0;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--coral);color:#fff;margin-right:4px}
+.tag.s{background:var(--sea)}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Fredoka;font-weight:600;font-size:15px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:6px;margin:12px 0}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 4em;gap:10px;align-items:center}
+.bar i{display:block;height:22px;border-radius:6px;background:var(--sea)}
+.bar i.c{background:var(--coral)}.bar span:last-child{font-variant-numeric:tabular-nums;font-weight:800}
+.day{display:flex;border-radius:12px;overflow:hidden;font-weight:800;font-size:14px;margin:12px 0}
+.day div{padding:12px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verses{list-style:none;padding:0;display:grid;gap:10px}
+.verses li{background:var(--card);border-radius:16px;padding:14px 18px;max-width:none}
+.verses em{display:block;font-family:Fredoka;font-style:normal;font-size:18px;color:var(--coral)}
+pre{background:#0f2238;color:#e8f2f5;border-radius:14px;padding:16px;font-size:13.5px;line-height:1.5}
+button{font:inherit;font-weight:800;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--coral);color:#fff;cursor:pointer}
+footer{background:var(--sea);color:#fff;padding:28px 0 40px;margin-top:48px}
+footer h2{margin-top:0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3.5em}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<!-- shared low-poly parts, reused by every scene -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd3d8"/><stop offset="1" stop-color="#2aa0b6"/></linearGradient>
+  <linearGradient id="nightG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3a6e"/><stop offset="1" stop-color="#0f2449"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="cyan"><stop offset="0" stop-color="#6ff7ff" stop-opacity=".9"/><stop offset="1" stop-color="#6ff7ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff2b0" stop-opacity=".55"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></linearGradient>
+  <g id="pine"><rect x="-1.5" y="-5" width="3" height="7" fill="#6b4a2f"/><polygon points="0,-36 -12,-5 0,-1" fill="#3f9a57"/><polygon points="0,-36 12,-5 0,-1" fill="#2d7a45"/></g>
+  <g id="palm"><path d="M0 0 Q5 -16 2 -32" stroke="#8a5a3c" stroke-width="3.2" fill="none"/>
+    <polygon points="2,-32 -18,-26 -6,-34" fill="#4bb35f"/><polygon points="2,-32 20,-25 9,-35" fill="#378f4b"/><polygon points="2,-32 -9,-44 0,-36" fill="#378f4b"/><polygon points="2,-32 13,-44 7,-35" fill="#4bb35f"/></g>
+  <g id="hut"><polygon points="-12,-4 0,2 0,-14 -12,-20" fill="#f6e7c8"/><polygon points="0,2 12,-4 12,-20 0,-14" fill="#d9c39b"/>
+    <polygon points="-8,-2 -4,0 -4,-8 -8,-10" fill="#7a4b2e"/><polygon points="4,-6 8,-8 8,-13 4,-11" fill="var(--w,#7ec8e3)"/>
+    <polygon points="-14,-19 0,-12 0,-35" fill="var(--r,#ff6b4a)"/><polygon points="0,-12 14,-19 0,-35" fill="var(--r2,#d94e33)"/></g>
+  <g id="rock"><polygon points="-14,4 -8,-10 4,-14 14,-2 10,6" fill="#9aa7ad"/><polygon points="4,-14 14,-2 10,6 2,4" fill="#7a878d"/></g>
+  <g id="wave"><path d="M0 0 q6 -5 12 0 q6 -5 12 0" stroke="#fff" stroke-opacity=".65" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+  <g id="cloud"><ellipse cx="44" cy="70" rx="46" ry="9" fill="#0b5f73" opacity=".18"/><polygon points="0,0 20,-18 45,-24 70,-14 88,2" fill="#fff"/><polygon points="0,0 88,2 62,10 20,9" fill="#dcecf1"/></g>
+  <g id="crate"><polygon points="-10,-2 0,3 0,-9 -10,-14" fill="#b07a4f"/><polygon points="0,3 10,-2 10,-14 0,-9" fill="#8a5a3c"/><polygon points="-10,-14 0,-9 10,-14 0,-19" fill="#d39a64"/></g>
+  <g id="spark"><path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3 Z" fill="#fff6b0"/></g>
+  <g id="ship">
+    <ellipse cx="0" cy="15" rx="52" ry="8" fill="#0b5f73" opacity=".35"/>
+    <path d="M-44,-4 L48,-8 L36,14 L-36,14 Z" fill="#9a5f3a"/>
+    <path d="M-41,2 L45,-2 L43,2 L-40,6 Z" fill="var(--stripe,#f3d38f)"/>
+    <path d="M-44,-4 L48,-8 L42,-15 L-40,-12 Z" fill="#c98a5a"/>
+    <rect x="-25" y="-62" width="4" height="52" fill="#5b3a26"/>
+    <path d="M-21,-60 Q-2,-46 -4,-24 L-21,-22 Z" fill="var(--sail,#fffaf0)"/>
+    <rect x="-1" y="-98" width="5" height="88" fill="#5b3a26"/>
+    <path d="M4,-82 Q32,-60 32,-30 L4,-26 Z" fill="var(--sail,#fffaf0)"/><path d="M4,-82 Q15,-58 13,-27 L4,-26 Z" fill="#000" opacity=".07"/>
+    <polygon points="4,-98 24,-93 4,-88" fill="#ff6b4a"/>
+    <circle cx="-40" cy="-17" r="3.5" fill="#ffd27a"/>
+  </g>
+  <g id="stilt"><line x1="0" y1="0" x2="0" y2="26" stroke="#6b4a2f" stroke-width="3"/><ellipse cx="0" cy="27" rx="6" ry="2" fill="none" stroke="#fff" stroke-opacity=".5"/></g>
+</defs>
+</svg>
+
+<header>
+  <div class="wrap">
+    <h1>Shanty</h1>
+    <p>A cozy low-poly sea to sail, fish and trade across, chasing the lost verses of your grandmother's sea shanty.</p>
+    <svg viewBox="0 0 1200 680" role="img" aria-label="Mock-up of the main game view: a sailing ship on a turquoise sea between a harbor town, palm islets and a stilt village, with a floating crate to haul in and a light heads-up display">
+      <rect width="1200" height="680" fill="url(#seaG)"/>
+      <!-- shallow rims -->
+      <path d="M40 560 L110 455 L240 420 L390 432 L500 492 L505 580 L410 640 L190 660 L70 625 Z" fill="#8fe3dc" opacity=".55"/>
+      <!-- far left islet -->
+      <g transform="translate(150 170)">
+        <path d="M-90 0 L-50 -40 L40 -44 L95 -10 L70 24 L-50 28 Z" transform="translate(0 16)" fill="#c79a52"/>
+        <path d="M-90 0 L-50 -40 L40 -44 L95 -10 L70 24 L-50 28 Z" fill="#f3d38f"/>
+        <path d="M-60 0 L-36 -30 L30 -32 L66 -8 L48 12 L-40 14 Z" fill="#79c26a"/>
+        <use href="#pine" x="-30" y="-6"/><use href="#pine" x="-6" y="-14"/><use href="#pine" x="18" y="-4"/><use href="#pine" x="40" y="-14"/><use href="#pine" x="4" y="6"/>
+      </g>
+      <!-- stilt village far right -->
+      <g transform="translate(900 150)">
+        <use href="#stilt" x="-80" y="0"/><use href="#stilt" x="-30" y="12"/><use href="#stilt" x="0" y="-6"/><use href="#stilt" x="40" y="10"/><use href="#stilt" x="90" y="-2"/><use href="#stilt" x="120" y="14"/>
+        <polygon points="-96,-6 -20,-18 20,6 -56,18" fill="#a8744a"/><polygon points="-96,-6 -56,18 -56,22 -96,-2" fill="#7a4f30"/>
+        <polygon points="16,-10 100,-22 140,0 56,14" fill="#a8744a"/><polygon points="16,-10 56,14 56,18 16,-6" fill="#7a4f30"/>
+        <line x1="-22" y1="0" x2="22" y2="-4" stroke="#7a4f30" stroke-width="4"/>
+        <g style="--r:#4a7bd1;--r2:#3a62ad"><use href="#hut" x="-68" y="2" transform="scale(1)"/><use href="#hut" x="-40" y="-4"/><use href="#hut" x="60" y="-6"/><use href="#hut" x="94" y="-10"/></g>
+        <use href="#hut" x="80" y="6"/>
+      </g>
+      <!-- fishing shoal -->
+      <g transform="translate(500 250)" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2">
+        <ellipse rx="56" ry="18"/><ellipse rx="36" ry="11"/>
+        <g fill="#13667a" stroke="none" opacity=".55"><path d="M-20 -3 q10 -6 20 0 q-10 6 -20 0 l-6 -4 l0 8 z"/><path d="M8 6 q10 -6 20 0 q-10 6 -20 0 l-6 -4 l0 8 z"/><path d="M-6 -10 q8 -5 16 0 q-8 5 -16 0 l-5 -3 l0 6 z"/></g>
+      </g>
+      <text x="500" y="292" text-anchor="middle" font-size="15" fill="#0d4f5f" font-weight="600">mackerel shoal</text>
+      <!-- reef rocks -->
+      <use href="#rock" x="690" y="560"/><use href="#rock" x="712" y="572" transform="translate(0 0)"/><use href="#rock" x="760" y="250"/>
+      <!-- right palm island -->
+      <g transform="translate(960 440)">
+        <path d="M-110 0 L-60 -40 L40 -48 L110 -18 L100 20 L10 36 L-90 28 Z" transform="translate(0 18)" fill="#c79a52"/>
+        <path d="M-110 0 L-60 -40 L40 -48 L110 -18 L100 20 L10 36 L-90 28 Z" fill="#f3d38f"/>
+        <path d="M-50 -6 L-30 -28 L30 -32 L60 -12 L30 6 Z" fill="#79c26a"/>
+        <use href="#palm" x="-30" y="-6"/><use href="#palm" x="10" y="-16"/><use href="#palm" x="44" y="-4"/><use href="#palm" x="74" y="14"/>
+        <use href="#rock" x="-84" y="16"/>
+      </g>
+      <!-- whale -->
+      <g transform="translate(1090 600)"><ellipse cx="0" cy="6" rx="34" ry="6" fill="#fff" opacity=".35"/><path d="M0 4 L-4 -16 L-24 -28 L-6 -20 L0 -24 L6 -20 L24 -28 L4 -16 Z" fill="#3d5f7a"/></g>
+      <!-- harbor town island -->
+      <g>
+        <path d="M60 560 L120 470 L240 440 L380 450 L470 500 L480 560 L400 610 L200 625 L90 600 Z" transform="translate(0 26)" fill="#c79a52"/>
+        <path d="M60 560 L120 470 L240 440 L380 450 L470 500 L480 560 L400 610 L200 625 L90 600 Z" fill="#f3d38f"/>
+        <path d="M100 545 L150 480 L250 458 L360 468 L430 508 L420 552 L340 588 L200 596 L120 578 Z" transform="translate(0 9)" fill="#4f9a4c"/>
+        <path d="M100 545 L150 480 L250 458 L360 468 L430 508 L420 552 L340 588 L200 596 L120 578 Z" fill="#79c26a"/>
+        <polygon points="470,560 560,598 548,606 458,568" fill="#a8744a"/><polygon points="458,568 548,606 548,612 458,574" fill="#7a4f30"/>
+        <use href="#ship" transform="translate(585 626) scale(.55)" style="--sail:#f6e7c8;--stripe:#4a7bd1"/>
+        <use href="#pine" x="150" y="510"/><use href="#pine" x="176" y="494"/><use href="#pine" x="380" y="492"/><use href="#pine" x="404" y="506"/><use href="#pine" x="120" y="545"/>
+        <g transform="translate(0 0)">
+          <use href="#hut" transform="translate(220 520) scale(1.5)"/>
+          <use href="#hut" transform="translate(262 506) scale(1.5)" style="--r:#f2b33d;--r2:#d6962a"/>
+          <use href="#hut" transform="translate(305 522) scale(1.5)"/>
+          <use href="#hut" transform="translate(196 556) scale(1.5)" style="--r:#4a7bd1;--r2:#3a62ad"/>
+          <use href="#hut" transform="translate(246 568) scale(1.6)"/>
+          <use href="#hut" transform="translate(296 560) scale(1.5)" style="--r:#f2b33d;--r2:#d6962a"/>
+          <use href="#hut" transform="translate(346 546) scale(1.5)"/>
+        </g>
+        <!-- lighthouse -->
+        <g transform="translate(450 520)"><polygon points="-10,0 10,0 6,-56 -6,-56" fill="#fffaf0"/><polygon points="-9,-14 9,-14 8,-24 -8,-24" fill="#ff6b4a"/><polygon points="-7,-36 7,-36 6,-46 -6,-46" fill="#ff6b4a"/><rect x="-8" y="-66" width="16" height="10" fill="#ffd27a"/><polygon points="-10,-66 10,-66 0,-78" fill="#d94e33"/></g>
+        <text x="270" y="640" text-anchor="middle" font-size="18" font-weight="700" fill="#5a3d16">Saltmere</text>
+      </g>
+      <!-- waves -->
+      <use href="#wave" x="600" y="200"/><use href="#wave" x="330" y="330"/><use href="#wave" x="860" y="560"/><use href="#wave" x="1060" y="300"/><use href="#wave" x="700" y="470"/><use href="#wave" x="80" y="320"/><use href="#wave" x="640" y="640"/><use href="#wave" x="1110" y="200"/><use href="#wave" x="260" y="80"/>
+      <!-- player ship + wake -->
+      <g transform="translate(660 410) rotate(-10)">
+        <path d="M-50 10 Q-120 20 -200 50" stroke="#fff" stroke-opacity=".6" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M-48 2 Q-120 0 -190 -10" stroke="#fff" stroke-opacity=".45" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <use href="#ship" transform="scale(1.5)"/>
+      </g>
+      <!-- treasure crate -->
+      <g transform="translate(840 320)">
+        <ellipse rx="26" ry="8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><ellipse rx="40" ry="13" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+        <use href="#crate" transform="scale(1.6)"/><use href="#spark" x="14" y="-36"/><use href="#spark" transform="translate(-16 -26) scale(.5)"/>
+      </g>
+      <g transform="translate(870 250)"><rect x="0" y="0" width="168" height="40" rx="20" fill="#fffaf0"/><rect x="8" y="7" width="26" height="26" rx="7" fill="#173042"/><text x="21" y="26" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">E</text><text x="44" y="26" font-size="16" fill="#173042" font-weight="600">Haul in crate</text></g>
+      <use href="#cloud" x="560" y="90"/><use href="#cloud" transform="translate(1000 60) scale(.8)"/>
+      <!-- HUD: no minimap -->
+      <g font-weight="700" fill="#173042">
+        <rect x="20" y="20" width="160" height="44" rx="22" fill="#fffaf0"/><circle cx="44" cy="42" r="12" fill="#f5c542"/><circle cx="44" cy="42" r="6" fill="none" stroke="#d6962a" stroke-width="2"/><text x="64" y="49" font-size="20">1,240</text>
+        <rect x="20" y="72" width="340" height="56" rx="16" fill="#fffaf0" opacity=".95"/><text x="36" y="95" font-size="14" fill="#c2431f">Verse 2 · Pine for pine</text><text x="36" y="116" font-size="15" font-weight="600">Bring 10 salt to Pinecove, north-east</text>
+        <rect x="420" y="20" width="360" height="34" rx="17" fill="#fffaf0" opacity=".9"/>
+        <g font-size="14" text-anchor="middle" font-weight="600" fill="#4d6675"><text x="470" y="43">W</text><text x="535" y="43">NW</text><text x="665" y="43">NE</text><text x="730" y="43">E</text></g>
+        <text x="600" y="44" font-size="18" text-anchor="middle" fill="#c2431f">N</text><polygon points="594,58 606,58 600,66" fill="#c2431f"/>
+        <rect x="1010" y="20" width="170" height="44" rx="22" fill="#fffaf0"/><circle cx="1036" cy="42" r="12" fill="#f5c542"/><path d="M1024 42 a12 12 0 0 1 24 0" fill="#ffe08a"/><text x="1056" y="48" font-size="16">Day 12 · 14:20</text>
+        <rect x="20" y="616" width="230" height="44" rx="22" fill="#fffaf0"/><text x="40" y="644" font-size="16">Hold 18 / 40</text><rect x="148" y="634" width="86" height="10" rx="5" fill="#cfe5e9"/><rect x="148" y="634" width="39" height="10" rx="5" fill="#1b8fa3"/>
+        <rect x="960" y="616" width="220" height="44" rx="22" fill="#fffaf0"/><text x="980" y="644" font-size="16">Sails</text>
+        <rect x="1034" y="630" width="26" height="16" rx="4" fill="#1b8fa3"/><rect x="1064" y="630" width="26" height="16" rx="4" fill="#1b8fa3"/><rect x="1094" y="630" width="26" height="16" rx="4" fill="#1b8fa3"/><rect x="1124" y="630" width="26" height="16" rx="4" fill="#cfe5e9"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<section class="lead">
+  <div class="wrap">
+    <p><strong>The pitch:</strong> every session is one small loop. You sail out, pick up whatever the sea offers, sell it where it's wanted, and spend the coins on a better ship that reaches the next place in the story. The story is your grandmother's sea shanty: each verse is a riddle about a place, and that riddle replaces the minimap.</p>
+    <ol class="loop">
+      <li><b>Sail &amp; spot</b>Sparkles, ripples, bottles, lighthouses</li>
+      <li><b>Fish &amp; haul</b>Shoals, floating crates, sunken chests</li>
+      <li><b>Trade</b>Buy cheap where it's made, sell where it's wanted</li>
+      <li><b>Upgrade</b>Faster sails, a tougher hull, a lantern for night</li>
+      <li><b>Next verse</b>A new place to find and one new thing to learn</li>
+    </ol>
+  </div>
+</section>
+
+<div class="wrap">
+<nav class="scroll" aria-label="Sections">
+  <a href="#look">Look</a><a href="#world">World</a><a href="#resources">Resources</a><a href="#loot">Loot</a><a href="#trading">Trading</a><a href="#missions">Missions</a><a href="#ships">Ships</a><a href="#upgrades">Upgrades</a><a href="#time">Day &amp; night</a><a href="#save">Save state</a>
+</nav>
+
+<h2 id="look">Look: faceted low-poly, cold fog, warm lights</h2>
+<p>Low-poly with atmosphere, close to Dredge in mood but cozier and less eerie: flat-shaded faceted models, a sea built from small triangles, fog that thins out the distance, warm light against cold water, and a camera tilted about 50° and fixed to the north. Every island has visible cliff sides so the 3D reads at a glance. The HUD keeps to the corners: coins, the active verse, a compass strip, the clock, hold space and sail setting. There is no minimap.</p>
+
+<figure>
+<svg viewBox="0 0 1200 700" role="img" aria-label="In-game moment at dusk: a small fishing boat with lit cabin windows crosses a foggy low-poly sea between a cliff with a lighthouse, tall rock stacks and a lantern-lit jetty, beside a fish shoal and a bell buoy">
+  <defs>
+    <linearGradient id="dSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f7681"/><stop offset=".7" stop-color="#c99c7c"/><stop offset="1" stop-color="#e8bf92"/></linearGradient>
+    <linearGradient id="dFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9ddd2" stop-opacity=".85"/><stop offset="1" stop-color="#d9ddd2" stop-opacity="0"/></linearGradient>
+    <radialGradient id="dVig" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#0b1a1f" stop-opacity="0"/><stop offset="1" stop-color="#0b1a1f" stop-opacity=".6"/></radialGradient>
+    <radialGradient id="dWarm"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".6"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dBeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff0c0" stop-opacity=".45"/><stop offset="1" stop-color="#fff0c0" stop-opacity="0"/></linearGradient>
+    <g id="dPine"><rect x="-1.5" y="-4" width="3" height="6" fill="#3b2a20"/><polygon points="0,-40 -10,-16 0,-13" fill="#4a6648"/><polygon points="0,-40 10,-16 0,-13" fill="#334a35"/><polygon points="0,-26 -13,-3 0,0" fill="#4a6648"/><polygon points="0,-26 13,-3 0,0" fill="#334a35"/></g>
+    <g id="dGull"><path d="M0 0 q6 -6 12 0 q6 -6 12 0" stroke="#2b3333" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    <g id="dShack">
+      <polygon points="-34,0 0,12 0,-30 -34,-42" fill="#7a5a44"/><polygon points="0,12 30,0 30,-42 0,-30" fill="#5a4030"/>
+      <g stroke="#5d4332" stroke-width="1.2"><line x1="-34" y1="-10" x2="0" y2="2"/><line x1="-34" y1="-20" x2="0" y2="-8"/><line x1="-34" y1="-31" x2="0" y2="-19"/></g>
+      <polygon points="-24,-14 -12,-10 -12,-22 -24,-26" fill="#ffcf7a"/><polygon points="8,0 18,-4 18,-24 8,-20" fill="#2e211a"/>
+      <polygon points="-38,-40 0,-27 -2,-62 -40,-74" fill="#4f6a6b"/><polygon points="0,-27 34,-40 -2,-62" fill="#3a5152"/><polygon points="-40,-74 -2,-62 34,-40 -4,-50" fill="#5f7d7c" opacity=".6"/>
+      <rect x="-26" y="-70" width="7" height="14" fill="#3b3330"/>
+    </g>
+  </defs>
+  <rect width="1200" height="700" fill="url(#dSky)"/>
+  <circle cx="770" cy="112" r="34" fill="#ffe2b0"/>
+  <!-- distant islands -->
+  <polygon points="0,132 60,96 120,110 190,80 260,118 330,132" fill="#8d9b9a"/>
+  <polygon points="380,132 450,104 500,112 560,92 640,124 700,132" fill="#9fabaa"/>
+  <polygon points="860,132 930,88 980,100 1040,70 1110,104 1200,96 1200,132" fill="#8d9b9a"/>
+  <g id="mesh" stroke-width=".8" stroke-linejoin="round"></g>
+  <!-- sun streak -->
+  <g fill="#ffd9a0" opacity=".55"><rect x="740" y="140" width="60" height="3" rx="1.5"/><rect x="748" y="152" width="44" height="3" rx="1.5"/><rect x="730" y="166" width="70" height="3" rx="1.5"/><rect x="756" y="182" width="30" height="3" rx="1.5"/><rect x="744" y="200" width="46" height="3" rx="1.5"/></g>
+  <rect y="110" width="1200" height="170" fill="url(#dFog)"/>
+  <!-- sea stacks -->
+  <g>
+    <ellipse cx="566" cy="232" rx="40" ry="6" fill="#dfe6df" opacity=".6"/>
+    <polygon points="536,232 546,140 562,104 572,232" fill="#6e7672"/><polygon points="562,104 584,146 596,232 572,232" fill="#4b5350"/><polygon points="546,140 562,104 584,146 566,132" fill="#6f8752"/>
+    <polygon points="600,236 608,176 620,164 628,236" fill="#646c68"/><polygon points="620,164 636,190 640,236 628,236" fill="#454c49"/>
+    <ellipse cx="900" cy="268" rx="50" ry="7" fill="#dfe6df" opacity=".55"/>
+    <polygon points="862,268 874,176 896,140 904,268" fill="#5f6763"/><polygon points="896,140 922,188 938,268 904,268" fill="#3f4643"/><polygon points="874,176 896,140 922,188 900,170" fill="#667d4c"/>
+    <use href="#dPine" transform="translate(894 166) scale(.7)"/>
+  </g>
+  <rect y="180" width="1200" height="90" fill="#d9ddd2" opacity=".18"/>
+  <!-- cliff with lighthouse -->
+  <g>
+    <polygon points="0,300 100,296 120,420 0,440" fill="#5a605a"/><polygon points="100,296 200,300 210,440 120,420" fill="#6c736c"/>
+    <polygon points="200,300 272,288 300,302 322,382 290,470 210,440" fill="#4a504b"/><polygon points="0,440 120,420 210,440 222,530 120,560 0,560" fill="#3f4542"/><polygon points="210,440 290,470 222,530" fill="#343937"/>
+    <polygon points="120,420 160,380 210,440" fill="#7a817a" opacity=".5"/><polygon points="40,470 90,450 70,520" fill="#4c534f"/>
+    <path d="M0 262 L60 232 L150 222 L240 252 L272 288 L200 300 L100 296 L0 300 Z" fill="#5f7a4a"/>
+    <polygon points="60,232 150,222 130,262 70,268" fill="#6e8a55"/><polygon points="150,222 240,252 200,276 130,262" fill="#56703f"/>
+    <path d="M0 562 L120 562 L222 532 L292 472 L324 382" stroke="#e5ece6" stroke-opacity=".6" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M0 574 L130 572 L232 544" stroke="#e5ece6" stroke-opacity=".25" stroke-width="4" fill="none"/>
+    <use href="#dPine" x="30" y="268"/><use href="#dPine" x="52" y="256"/><use href="#dPine" x="78" y="272"/><use href="#dPine" x="110" y="250"/><use href="#dPine" x="18" y="292"/><use href="#dPine" x="96" y="288"/>
+    <use href="#dShack" transform="translate(170 290) scale(.7)"/>
+    <polygon points="232,250 830,330 820,400" fill="url(#dBeam)"/>
+    <g transform="translate(232 272)"><polygon points="-12,0 12,0 8,-70 -8,-70" fill="#e8e3d6"/><polygon points="0,0 12,0 8,-70 0,-70" fill="#c9c3b5"/><polygon points="-11,-18 11,-18 10,-30 -10,-30" fill="#b9493a"/><polygon points="-9,-44 9,-44 8.5,-56 -8.5,-56" fill="#b9493a"/><rect x="-10" y="-84" width="20" height="14" fill="#ffd98a"/><polygon points="-12,-84 12,-84 0,-98" fill="#3a4140"/><circle cx="0" cy="-77" r="44" fill="url(#dWarm)"/></g>
+  </g>
+  <!-- bell buoy -->
+  <g transform="translate(420 452)"><ellipse rx="22" ry="6" fill="none" stroke="#e5ece6" stroke-opacity=".55" stroke-width="2"/><polygon points="-14,0 0,-34 14,0" fill="#a8432f"/><polygon points="0,-34 14,0 4,2" fill="#7d3123"/><g stroke="#2b2f2f" stroke-width="2"><line x1="-8" y1="-16" x2="-4" y2="-46"/><line x1="8" y1="-16" x2="4" y2="-46"/><line x1="-5" y1="-46" x2="5" y2="-46"/></g><path d="M-5 -38 q5 -12 10 0 z" fill="#c9a24a"/></g>
+  <!-- shoal -->
+  <g transform="translate(540 520)">
+    <ellipse rx="70" ry="20" fill="#163a40" opacity=".35"/><ellipse rx="60" ry="17" fill="none" stroke="#e5ece6" stroke-opacity=".45" stroke-width="2"/><ellipse rx="36" ry="10" fill="none" stroke="#e5ece6" stroke-opacity=".3" stroke-width="2"/>
+    <g fill="#0e2a2f" opacity=".7"><path d="M-30 -2 q12 -7 24 0 q-12 7 -24 0 l-7 -5 l0 10 z"/><path d="M6 6 q12 -7 24 0 q-12 7 -24 0 l-7 -5 l0 10 z"/><path d="M-8 -10 q10 -6 20 0 q-10 6 -20 0 l-6 -4 l0 8 z"/></g>
+    <g fill="none" stroke="#e5ece6" stroke-opacity=".6"><circle cx="-20" cy="-14" r="2.5"/><circle cx="14" cy="-8" r="2"/><circle cx="30" cy="-2" r="3"/><circle cx="-36" cy="6" r="2"/></g>
+  </g>
+  <!-- debris crate -->
+  <g transform="translate(330 620)"><ellipse rx="22" ry="6" fill="none" stroke="#e5ece6" stroke-opacity=".5" stroke-width="2"/><use href="#crate" transform="scale(1.5)"/><polygon points="16,-4 40,-8 42,-4 18,0" fill="#6e5038"/><use href="#spark" transform="translate(4 -34) scale(.6)"/></g>
+  <!-- player boat -->
+  <g transform="translate(730 430) rotate(-8)">
+    <circle cx="70" cy="0" r="120" fill="url(#dWarm)" opacity=".7"/>
+    <path d="M-70 14 Q-130 24 -180 30" stroke="#e5ece6" stroke-opacity=".45" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M-66 2 Q-130 -2 -175 -12" stroke="#e5ece6" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g transform="scale(1.75)">
+      <ellipse cx="0" cy="22" rx="68" ry="9" fill="#0b1f24" opacity=".5"/>
+      <path d="M-60,0 L62,-6 Q70,-6 66,4 L50,22 L-52,22 Q-62,16 -60,0 Z" fill="#6e3b2a"/>
+      <path d="M-60,0 L62,-6 L64,-1 L-59,5 Z" fill="#e8dcc4"/>
+      <g stroke="#552c20" stroke-width="1"><path d="M-57 11 L60 5"/><path d="M-54 17 L56 12"/></g>
+      <path d="M-60,0 L62,-6 L54,-16 L-54,-12 Z" fill="#a9825c"/>
+      <g stroke="#8a6646" stroke-width=".8"><path d="M-50 -10 L55 -14"/><path d="M-55 -5 L58 -10"/></g>
+      <rect x="-20" y="-60" width="8" height="18" fill="#3a3f3c"/><rect x="-20" y="-56" width="8" height="4" fill="#b9493a"/>
+      <g fill="#cfd3cb"><circle cx="-22" cy="-68" r="6" opacity=".6"/><circle cx="-32" cy="-80" r="8" opacity=".4"/><circle cx="-46" cy="-92" r="10" opacity=".25"/></g>
+      <polygon points="-30,-12 8,-14 8,-44 -30,-42" fill="#e8dcc4"/><polygon points="8,-14 18,-18 18,-46 8,-44" fill="#bfb39b"/>
+      <polygon points="-34,-42 12,-45 22,-48 -24,-51" fill="#b9493a"/><polygon points="-34,-42 12,-45 12,-47 -34,-44" fill="#8a3227"/>
+      <g fill="#ffcf7a"><rect x="-25" y="-36" width="8" height="10"/><rect x="-12" y="-37" width="8" height="10"/><polygon points="11,-24 15,-26 15,-36 11,-34"/></g>
+      <rect x="29" y="-84" width="4" height="72" fill="#4a2e20"/><line x1="31" y1="-70" x2="62" y2="-34" stroke="#4a2e20" stroke-width="2.5"/>
+      <path d="M60 -34 L56 -6 M60 -34 L64 -8 M58 -22 L62 -22 M57 -14 L63 -14" stroke="#c9b98f" stroke-width="1.2" fill="none"/>
+      <polygon points="31,-84 46,-80 31,-76" fill="#b9493a"/>
+      <use href="#crate" transform="translate(40 -14) scale(.6)"/><use href="#crate" transform="translate(-44 -12) scale(.55)"/>
+      <rect x="54" y="-26" width="5" height="7" fill="#2b2f2f"/><rect x="55" y="-25" width="3" height="5" fill="#ffd98a"/>
+    </g>
+  </g>
+  <!-- jetty -->
+  <g>
+    <g stroke="#3b2a20" stroke-width="5"><line x1="860" y1="574" x2="860" y2="650"/><line x1="950" y1="557" x2="950" y2="632"/><line x1="1040" y1="540" x2="1040" y2="614"/><line x1="1130" y1="522" x2="1130" y2="596"/></g>
+    <g fill="none" stroke="#e5ece6" stroke-opacity=".45" stroke-width="2"><ellipse cx="860" cy="652" rx="10" ry="3"/><ellipse cx="950" cy="634" rx="10" ry="3"/><ellipse cx="1040" cy="616" rx="10" ry="3"/><ellipse cx="1130" cy="598" rx="10" ry="3"/></g>
+    <polygon points="820,548 1200,474 1200,504 840,578" fill="#8a6a4a"/><polygon points="840,578 1200,504 1200,516 840,590" fill="#5a4030"/>
+    <g stroke="#73573c" stroke-width="1.2"><line x1="880" y1="540" x2="898" y2="568"/><line x1="940" y1="528" x2="958" y2="556"/><line x1="1000" y1="516" x2="1018" y2="544"/><line x1="1060" y1="505" x2="1078" y2="532"/></g>
+    <use href="#dShack" transform="translate(1010 520) scale(1.3)"/><use href="#dShack" transform="translate(1140 492) scale(1.1)"/>
+    <circle cx="990" cy="500" r="80" fill="url(#dWarm)" opacity=".6"/>
+    <g fill="#5c3f2c"><ellipse cx="900" cy="552" rx="9" ry="4"/><rect x="891" y="534" width="18" height="18"/><ellipse cx="900" cy="534" rx="9" ry="4" fill="#7a5a44"/><ellipse cx="920" cy="550" rx="8" ry="3.5"/><rect x="912" y="534" width="16" height="16"/><ellipse cx="920" cy="534" rx="8" ry="3.5" fill="#7a5a44"/></g>
+    <use href="#crate" transform="translate(870 560) scale(1.2)"/>
+    <line x1="860" y1="574" x2="860" y2="520" stroke="#3b2a20" stroke-width="4"/><line x1="1040" y1="540" x2="1040" y2="486" stroke="#3b2a20" stroke-width="4"/>
+    <path d="M860 520 Q950 520 1040 486" stroke="#2b2f2f" fill="none" stroke-width="1.5"/>
+    <g fill="#ffcf7a"><circle cx="890" cy="524" r="4"/><circle cx="930" cy="522" r="4"/><circle cx="972" cy="512" r="4"/><circle cx="1010" cy="498" r="4"/></g>
+  </g>
+  <use href="#dGull" x="420" y="150"/><use href="#dGull" transform="translate(450 170) scale(.7)"/><use href="#dGull" x="1000" y="250"/><use href="#dGull" transform="translate(660 220) scale(.8)"/>
+  <rect width="1200" height="700" fill="url(#dVig)"/>
+  <!-- HUD -->
+  <g font-weight="600" fill="#efe6d2">
+    <rect x="20" y="20" width="150" height="40" rx="10" fill="#0f1c1e" opacity=".72"/><circle cx="42" cy="40" r="10" fill="#d9ab4a"/><text x="60" y="47" font-size="18">1,240</text>
+    <rect x="20" y="68" width="330" height="58" rx="10" fill="#0f1c1e" opacity=".72"/><text x="34" y="90" font-size="14" fill="#e8a27a">Verse 3 · When the sun goes down</text><text x="34" y="113" font-size="15">Reach Lanternhold before nightfall</text>
+    <rect x="1010" y="20" width="170" height="40" rx="10" fill="#0f1c1e" opacity=".72"/><path d="M1024 46 a12 12 0 0 1 24 0 z" fill="#e8a27a"/><text x="1056" y="46" font-size="16">Day 12 · 19:05</text>
+    <rect x="20" y="636" width="230" height="44" rx="10" fill="#0f1c1e" opacity=".72"/><text x="36" y="664" font-size="16">Hold 26 / 40</text><rect x="146" y="652" width="90" height="10" rx="5" fill="#33494c"/><rect x="146" y="652" width="58" height="10" rx="5" fill="#c99c7c"/>
+    <g transform="translate(470 450)"><rect width="200" height="38" rx="10" fill="#0f1c1e" opacity=".8"/><rect x="8" y="6" width="26" height="26" rx="6" fill="#efe6d2"/><text x="21" y="25" text-anchor="middle" fill="#0f1c1e" font-size="16" font-weight="700">E</text><text x="44" y="25" font-size="15">Cast net · mackerel</text></g>
+  </g>
+</svg>
+<figcaption>An in-game moment at dusk, drawn more like the finished game: a low-poly water mesh, fog that hides distant islands, faceted cliffs, warm lights against cold water and a darkened screen edge. Night falls in a few minutes, and the lighthouse beam and the lit jetty point the way.</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 1200 560" role="img" aria-label="Night mock-up: the stilt city Lanternhold glowing with warm windows and lanterns, the player ship with a lantern, glowing squid under the water and a lighthouse beam">
+  <rect width="1200" height="560" fill="url(#nightG)"/>
+  <path d="M960 0 L1010 0 L760 560 L640 560 Z" fill="#fff" opacity=".05"/>
+  <g fill="#cfe8ff" opacity=".6"><circle cx="120" cy="80" r="1.6"/><circle cx="300" cy="40" r="1.2"/><circle cx="480" cy="120" r="1.6"/><circle cx="1100" cy="460" r="1.4"/><circle cx="80" cy="400" r="1.2"/><circle cx="1050" cy="140" r="1.6"/><circle cx="220" cy="520" r="1.4"/><circle cx="560" cy="40" r="1.2"/></g>
+  <!-- lighthouse island top-right with beam -->
+  <g transform="translate(1080 90)">
+    <polygon points="-70,0 -30,-24 40,-26 80,0 50,20 -40,20" transform="translate(0 12)" fill="#5a4a3a"/>
+    <polygon points="-70,0 -30,-24 40,-26 80,0 50,20 -40,20" fill="#7d6b52"/>
+    <polygon points="0,0 -400,140 -380,200" fill="url(#beam)"/>
+    <polygon points="-9,0 9,0 6,-50 -6,-50" fill="#dcd6c8"/><rect x="-8" y="-60" width="16" height="10" fill="#ffd27a"/><circle cx="0" cy="-55" r="40" fill="url(#glow)"/>
+  </g>
+  <!-- Lanternhold -->
+  <g transform="translate(620 250)">
+    <g><use href="#stilt" x="-200" y="10"/><use href="#stilt" x="-140" y="28"/><use href="#stilt" x="-90" y="0"/><use href="#stilt" x="-20" y="30"/><use href="#stilt" x="40" y="-4"/><use href="#stilt" x="110" y="26"/><use href="#stilt" x="170" y="4"/><use href="#stilt" x="220" y="30"/></g>
+    <polygon points="-220,0 -100,-22 -40,10 -160,34" fill="#6e4b30"/><polygon points="-220,0 -160,34 -160,40 -220,6" fill="#4a3220"/>
+    <polygon points="-40,-10 80,-34 150,2 30,28" fill="#6e4b30"/><polygon points="-40,-10 30,28 30,34 -40,-4" fill="#4a3220"/>
+    <polygon points="120,6 220,-12 260,14 160,34" fill="#6e4b30"/><polygon points="120,6 160,34 160,40 120,12" fill="#4a3220"/>
+    <line x1="-60" y1="6" x2="-20" y2="0" stroke="#4a3220" stroke-width="5"/><line x1="130" y1="10" x2="150" y2="8" stroke="#4a3220" stroke-width="5"/>
+    <g style="--r:#b8486a;--r2:#8f3352;--w:#ffd27a">
+      <circle cx="-150" cy="-6" r="70" fill="url(#glow)"/><circle cx="50" cy="-14" r="80" fill="url(#glow)"/><circle cx="200" cy="4" r="60" fill="url(#glow)"/>
+      <use href="#hut" transform="translate(-180 10) scale(1.6)"/><use href="#hut" transform="translate(-130 -2) scale(1.6)"/><use href="#hut" transform="translate(-120 26) scale(1.4)"/>
+      <use href="#hut" transform="translate(10 4) scale(1.7)"/><use href="#hut" transform="translate(60 -12) scale(1.9)" style="--r:#e07a3f;--r2:#b85d2a"/><use href="#hut" transform="translate(100 10) scale(1.5)"/>
+      <use href="#hut" transform="translate(190 14) scale(1.6)"/><use href="#hut" transform="translate(230 4) scale(1.4)"/>
+    </g>
+    <path d="M-200 -36 Q-120 -10 -40 -40 Q40 -70 120 -36 Q180 -16 240 -30" stroke="#2b2018" fill="none" stroke-width="1.5"/>
+    <g fill="#ffd27a"><circle cx="-170" cy="-26" r="3.5"/><circle cx="-120" cy="-21" r="3.5"/><circle cx="-70" cy="-30" r="3.5"/><circle cx="-10" cy="-50" r="3.5"/><circle cx="50" cy="-58" r="3.5"/><circle cx="110" cy="-40" r="3.5"/><circle cx="170" cy="-22" r="3.5"/><circle cx="220" cy="-26" r="3.5"/></g>
+    <text x="20" y="84" text-anchor="middle" font-size="18" font-weight="700" fill="#ffd27a">Lanternhold · night market</text>
+  </g>
+  <!-- reflections -->
+  <g fill="#ffd27a" opacity=".25"><rect x="440" y="300" width="40" height="4" rx="2"/><rect x="620" y="306" width="60" height="4" rx="2"/><rect x="800" y="300" width="36" height="4" rx="2"/><rect x="470" y="316" width="24" height="3" rx="1.5"/><rect x="650" y="322" width="30" height="3" rx="1.5"/></g>
+  <!-- glowsquid -->
+  <g transform="translate(930 430)"><circle r="70" fill="url(#cyan)" opacity=".5"/><g fill="#9ffbff"><circle cx="-20" cy="0" r="4"/><circle cx="6" cy="-12" r="3.5"/><circle cx="24" cy="6" r="4"/><circle cx="-4" cy="16" r="3"/><circle cx="36" cy="-14" r="3"/></g></g>
+  <text x="930" y="500" text-anchor="middle" font-size="15" font-weight="600" fill="#9ffbff">glowsquid, nights only</text>
+  <!-- ship with lantern -->
+  <g transform="translate(330 420) rotate(-6)"><circle cx="-60" cy="-24" r="90" fill="url(#glow)" opacity=".6"/><path d="M-50 8 Q-120 18 -200 44" stroke="#fff" stroke-opacity=".3" stroke-width="5" fill="none"/><use href="#ship" transform="scale(1.4)" style="--sail:#d9d4c7"/></g>
+  <g transform="translate(110 290)"><rect width="200" height="40" rx="20" fill="#fffaf0"/><rect x="8" y="7" width="26" height="26" rx="7" fill="#173042"/><text x="21" y="26" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">E</text><text x="44" y="26" font-size="16" fill="#173042" font-weight="600">Dock at Lanternhold</text></g>
+  <g font-weight="700" fill="#173042"><rect x="1000" y="490" width="180" height="44" rx="22" fill="#fffaf0"/><circle cx="1026" cy="512" r="12" fill="#c9d6ff"/><circle cx="1031" cy="508" r="10" fill="#fffaf0"/><text x="1046" y="518" font-size="16">Day 12 · 22:40</text></g>
+</svg>
+<figcaption>Night: the sea goes deep blue, and light comes only from your lantern, lit windows and lighthouses. The lantern upgrade sets how far you can see.</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 1200 700" role="img" aria-label="Harbor screen mock-up: a market panel listing goods with buy and sell prices beside a wooden mission board with pinned notices">
+  <rect width="1200" height="700" fill="#5fd3d8"/>
+  <rect y="430" width="1200" height="270" fill="#f3d38f"/><rect y="430" width="1200" height="14" fill="#c79a52"/>
+  <g transform="translate(0 0)"><use href="#hut" transform="translate(120 430) scale(4)"/><use href="#hut" transform="translate(330 420) scale(4.5)" style="--r:#f2b33d;--r2:#d6962a"/><use href="#pine" transform="translate(240 430) scale(3)"/><use href="#hut" transform="translate(980 430) scale(4)" style="--r:#4a7bd1;--r2:#3a62ad"/><use href="#pine" transform="translate(1100 440) scale(3)"/></g>
+  <rect width="1200" height="700" fill="#0b2a3a" opacity=".45"/>
+  <!-- market panel -->
+  <g transform="translate(50 50)">
+    <rect width="660" height="600" rx="22" fill="#fffaf0"/>
+    <text x="30" y="56" font-size="32" font-weight="700" fill="#173042">Pinecove market</text>
+    <rect x="30" y="72" width="246" height="28" rx="14" fill="#1b8fa3"/><text x="44" y="92" font-size="15" font-weight="700" fill="#fff">Friend · prices 5% better</text>
+    <g font-size="15" font-weight="600" fill="#4d6675"><text x="30" y="140">Good</text><text x="300" y="140">In hold</text><text x="400" y="140">Buy</text><text x="480" y="140">Sell</text><text x="560" y="140">Here</text></g>
+    <line x1="30" y1="152" x2="630" y2="152" stroke="#cfe5e9" stroke-width="2"/>
+    <g font-size="19" font-weight="600" fill="#173042">
+      <g transform="translate(0 190)"><polygon points="30,-8 46,-16 62,-8 46,0" fill="#c98a5a"/><polygon points="30,-8 46,0 46,6 30,-2" fill="#9a5f3a"/><text x="76" y="0">Timber</text><text x="300" y="0">0</text><text x="400" y="0">8</text><text x="480" y="0">6</text><rect x="556" y="-18" width="76" height="24" rx="12" fill="#79c26a"/><text x="594" y="0" font-size="14" text-anchor="middle" fill="#fff">made</text></g>
+      <g transform="translate(0 250)"><rect x="32" y="-16" width="28" height="18" rx="6" fill="#e8eef0" stroke="#b9c6cb" stroke-width="2"/><text x="76" y="0">Salt</text><text x="300" y="0">12</text><text x="400" y="0">10</text><text x="480" y="0" fill="#c2431f">9</text><rect x="556" y="-18" width="76" height="24" rx="12" fill="#ff6b4a"/><text x="594" y="0" font-size="14" text-anchor="middle" fill="#fff">wanted</text></g>
+      <g transform="translate(0 310)"><polygon points="30,-14 62,-14 56,4 36,4" fill="#7e9bd6"/><text x="76" y="0">Wool cloth</text><text x="300" y="0">0</text><text x="400" y="0">27</text><text x="480" y="0">23</text></g>
+      <g transform="translate(0 370)"><circle cx="46" cy="-6" r="12" fill="#d9792b"/><circle cx="42" cy="-10" r="4" fill="#f2b33d"/><text x="76" y="0">Spice</text><text x="300" y="0">0</text><text x="400" y="0">33</text><text x="480" y="0">27</text></g>
+      <g transform="translate(0 430)"><path d="M30 -6 q16 -12 30 0 q-14 12 -30 0 l-6 -6 l0 12 z" fill="#4c7fa6"/><text x="76" y="0">Mackerel</text><text x="300" y="0">6</text><text x="400" y="0">10</text><text x="480" y="0">8</text><text x="76" y="20" font-size="13" fill="#c2431f">spoils in 1 day</text></g>
+      <g transform="translate(0 490)"><circle cx="46" cy="-6" r="10" fill="#f6f1ff" stroke="#c7b8e8" stroke-width="3"/><text x="76" y="0">Pearl</text><text x="300" y="0">1</text><text x="400" y="0">–</text><text x="480" y="0">54</text></g>
+    </g>
+    <rect x="30" y="532" width="190" height="46" rx="23" fill="#ff6b4a"/><text x="125" y="561" font-size="17" font-weight="700" text-anchor="middle" fill="#fff">Sell all salt +108</text>
+    <text x="250" y="561" font-size="17" font-weight="700" fill="#173042">Hold 18 / 40 · 1,240 coins</text>
+  </g>
+  <!-- mission board -->
+  <g transform="translate(740 50)">
+    <rect width="410" height="600" rx="18" fill="#a8744a"/><g stroke="#8a5a3c" stroke-width="3"><line x1="0" y1="150" x2="410" y2="150"/><line x1="0" y1="300" x2="410" y2="300"/><line x1="0" y1="450" x2="410" y2="450"/></g>
+    <text x="205" y="44" font-size="26" font-weight="700" text-anchor="middle" fill="#fffaf0">Notice board</text>
+    <g transform="translate(28 70) rotate(-2)"><rect width="350" height="140" fill="#fffaf0"/><circle cx="175" cy="10" r="7" fill="#ff6b4a"/><text x="18" y="40" font-size="14" font-weight="700" fill="#1b8fa3">Delivery</text><text x="18" y="66" font-size="18" font-weight="600" fill="#173042">15 timber to Sunspire</text><text x="18" y="90" font-size="15" fill="#4d6675">Within 3 days</text><text x="18" y="122" font-size="16" font-weight="700" fill="#c2431f">180 coins · +10 rep</text></g>
+    <g transform="translate(34 230) rotate(1.5)"><rect width="350" height="140" fill="#fffaf0"/><circle cx="175" cy="10" r="7" fill="#ff6b4a"/><text x="18" y="40" font-size="14" font-weight="700" fill="#1b8fa3">Fishing order</text><text x="18" y="66" font-size="18" font-weight="600" fill="#173042">4 tuna for the Lantern Feast</text><text x="18" y="90" font-size="15" fill="#4d6675">Deliver fresh to Lanternhold</text><text x="18" y="122" font-size="16" font-weight="700" fill="#c2431f">140 coins · lantern −20%</text></g>
+    <g transform="translate(26 392) rotate(-1)"><rect width="356" height="170" fill="#f6e7c8"/><circle cx="178" cy="10" r="7" fill="#ff6b4a"/><text x="18" y="40" font-size="14" font-weight="700" fill="#b8486a">From a bottle</text><text x="18" y="70" font-size="18" font-weight="600" font-style="italic" fill="#173042">“Two rocks kiss where</text><text x="18" y="94" font-size="18" font-weight="600" font-style="italic" fill="#173042">the sun goes down…”</text><text x="18" y="124" font-size="15" fill="#4d6675">West of Pinecove, at dusk</text><text x="18" y="152" font-size="16" font-weight="700" fill="#c2431f">Treasure chest</text></g>
+  </g>
+</svg>
+<figcaption>Docking opens the harbor screen: the market on the left, the notice board on the right. Tags show what each city makes and wants, so the trade routes become obvious without a spreadsheet.</figcaption>
+</figure>
+
+<figure>
+<svg viewBox="0 0 1200 600" role="img" aria-label="Shipyard mock-up: a large ship on a slipway with labelled upgrade callouts for sails, hull, hold, ice hold, lantern, diving bell, net and figurehead">
+  <rect width="1200" height="600" fill="#f3d38f"/>
+  <polygon points="0,420 1200,380 1200,600 0,600" fill="#5fd3d8"/>
+  <g fill="#c98a5a"><polygon points="300,470 900,440 900,456 300,486"/></g>
+  <g stroke="#7a4f30" stroke-width="6"><line x1="380" y1="466" x2="380" y2="520"/><line x1="600" y1="456" x2="600" y2="510"/><line x1="820" y1="446" x2="820" y2="500"/></g>
+  <use href="#ship" transform="translate(600 400) scale(3.6)" style="--stripe:#ff6b4a"/>
+  <!-- diving bell -->
+  <line x1="760" y1="362" x2="790" y2="400" stroke="#5b3a26" stroke-width="3"/><path d="M776 430 q14 -44 28 0 z" fill="#8f9ea6"/><rect x="772" y="428" width="36" height="6" rx="3" fill="#5f6e76"/>
+  <!-- figurehead -->
+  <circle cx="776" cy="364" r="9" fill="#f2b33d"/>
+  <g font-size="15" fill="#173042" stroke-width="2">
+    <g stroke="#173042"><line x1="650" y1="150" x2="760" y2="96"/><line x1="460" y1="280" x2="300" y2="250"/><line x1="560" y1="410" x2="430" y2="540"/><line x1="460" y1="350" x2="200" y2="400"/><line x1="456" y1="340" x2="250" y2="320"/><line x1="790" y1="430" x2="920" y2="500"/><line x1="776" y1="364" x2="950" y2="300"/><line x1="610" y1="80" x2="560" y2="40"/></g>
+    <g font-weight="600">
+      <g transform="translate(760 60)"><rect width="300" height="70" rx="14" fill="#fffaf0"/><text x="16" y="28" font-weight="700" font-size="18">Sails · Lv 1 → 2</text><text x="16" y="52">Top speed +15% → +30% · 400 + 6 cloth</text></g>
+      <g transform="translate(30 210)"><rect width="270" height="70" rx="14" fill="#fffaf0"/><text x="16" y="28" font-weight="700" font-size="18">Rudder · Lv 0 → 1</text><text x="16" y="52">Turns 20% tighter · 220 coins</text></g>
+      <g transform="translate(30 290)"><rect width="220" height="70" rx="14" fill="#fffaf0"/><text x="16" y="28" font-weight="700" font-size="18">Lantern · Lv 1</text><text x="16" y="52">Night sight 60 m</text></g>
+      <g transform="translate(30 380)"><rect width="200" height="70" rx="14" fill="#fffaf0"/><text x="16" y="28" font-weight="700" font-size="18">Hold · Lv 2 (max)</text><text x="16" y="52">28 → 42 slots</text></g>
+      <g transform="translate(230 520)"><rect width="300" height="70" rx="14" fill="#fffaf0"/><text x="16" y="28" font-weight="700" font-size="18">Hull plating · Lv 1 → 2</text><text x="16" y="52">130 → 160 HP, reef scrapes halved · 350 + 8 timber</text></g>
+      <g transform="translate(920 470)"><rect width="260" height="70" rx="14" fill="#ff6b4a"/><text x="16" y="28" font-weight="700" font-size="18" fill="#fff">Diving bell · new</text><text x="16" y="52" fill="#fff">Open sunken chests · 900</text></g>
+      <g transform="translate(950 270)"><rect width="230" height="70" rx="14" fill="#fffaf0"/><text x="16" y="28" font-weight="700" font-size="18">Figurehead</text><text x="16" y="52">Cosmetic, +5% loot luck</text></g>
+      <g transform="translate(380 10)"><rect width="180" height="40" rx="14" fill="#fffaf0"/><text x="16" y="26" font-weight="700" font-size="17">Flag &amp; sail colour</text></g>
+    </g>
+  </g>
+</svg>
+<figcaption>The shipyard in Pinecove, here with a sloop: the ship is the menu. Each part carries its level, the next effect and the price. Upgrades cost coins plus goods, which gives trade goods a second use.</figcaption>
+</figure>
+
+<h2 id="world">World: six ports, each with a want and a speciality</h2>
+<p>One hand-made map, about 8 minutes to cross at starting speed. The whole map is open from the start; the story only points the way. Each city sells its own product cheaply and pays well for what it lacks, which creates natural trade routes.</p>
+<div class="grid" id="cities"></div>
+<!-- worldmap -->
+<figure>
+<svg viewBox="0 0 1000 1000" role="img" aria-label="World map of Shanty: six ports, six single-hut islands, smaller islands, rocks, sunken chests, the bell buoys in the northern fog and Granny's hidden cove in the west" style="width:100%;max-width:860px;height:auto;border-radius:16px;display:block">
+<defs><linearGradient id="fog" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dfe8ea" stop-opacity="0"/><stop offset=".3" stop-color="#dfe8ea" stop-opacity=".35"/><stop offset="1" stop-color="#dfe8ea" stop-opacity=".45"/></linearGradient>
+<radialGradient id="sea"><stop offset="0" stop-color="#2f7f86"/><stop offset="1" stop-color="#1b5563"/></radialGradient></defs>
+<style>.port{font:700 19px Fredoka,system-ui,sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#173042;stroke-width:4px}
+.hut{font:600 14px Fredoka,system-ui,sans-serif;fill:#fff3d6;text-anchor:middle;paint-order:stroke;stroke:#173042;stroke-width:3px}
+.isl{font:italic 12px Nunito,system-ui,sans-serif;fill:#cfe5e9;text-anchor:middle}
+.sm{font:12px Nunito,system-ui,sans-serif;fill:#e8f2f5;text-anchor:middle;paint-order:stroke;stroke:#173042;stroke-width:3px}
+.fogt{font:italic 700 16px Nunito,system-ui,sans-serif;fill:#eef3f5;text-anchor:middle;opacity:.8}
+.verse{font:700 14px Fredoka,system-ui,sans-serif;fill:#fff;text-anchor:middle}</style>
+<rect width="1000" height="1000" fill="url(#sea)"/>
+<g stroke="#fff" stroke-opacity=".08"><line x1="9.8" y1="0" x2="9.8" y2="1000"/><line x1="0" y1="9.8" x2="1000" y2="9.8"/><line x1="107.8" y1="0" x2="107.8" y2="1000"/><line x1="0" y1="107.8" x2="1000" y2="107.8"/><line x1="205.9" y1="0" x2="205.9" y2="1000"/><line x1="0" y1="205.9" x2="1000" y2="205.9"/><line x1="303.9" y1="0" x2="303.9" y2="1000"/><line x1="0" y1="303.9" x2="1000" y2="303.9"/><line x1="402.0" y1="0" x2="402.0" y2="1000"/><line x1="0" y1="402.0" x2="1000" y2="402.0"/><line x1="500.0" y1="0" x2="500.0" y2="1000"/><line x1="0" y1="500.0" x2="1000" y2="500.0"/><line x1="598.0" y1="0" x2="598.0" y2="1000"/><line x1="0" y1="598.0" x2="1000" y2="598.0"/><line x1="696.1" y1="0" x2="696.1" y2="1000"/><line x1="0" y1="696.1" x2="1000" y2="696.1"/><line x1="794.1" y1="0" x2="794.1" y2="1000"/><line x1="0" y1="794.1" x2="1000" y2="794.1"/><line x1="892.2" y1="0" x2="892.2" y2="1000"/><line x1="0" y1="892.2" x2="1000" y2="892.2"/><line x1="990.2" y1="0" x2="990.2" y2="1000"/><line x1="0" y1="990.2" x2="1000" y2="990.2"/></g><rect x="369.3" y="0" width="359.5" height="303.9" fill="url(#fog)" rx="40"/><text x="402.0" y="49.0" class="fogt" style="text-anchor:start">fog bank</text><polygon points="500.0,647.5 521.8,658.3 546.2,669.4 546.1,696.1 533.6,715.5 524.3,738.1 500.0,751.9 478.2,733.9 458.0,720.3 458.8,696.1 455.9,670.6 476.9,656.2" fill="#5fb5b0" opacity="0.55"/><polygon points="683.0,491.6 712.1,488.8 728.9,512.7 725.4,539.2 728.9,565.7 714.8,594.2 683.0,589.5 656.5,585.1 644.0,561.7 624.8,539.2 637.2,512.7 659.2,498.0" fill="#5fb5b0" opacity="0.55"/><polygon points="375.8,273.1 387.2,281.7 398.9,289.9 401.2,305.6 388.7,315.1 375.8,321.7 364.4,313.1 350.4,305.6 352.7,289.9 363.0,279.7" fill="#5fb5b0" opacity="0.55"/><polygon points="549.0,3.3 595.0,-3.9 611.1,42.0 635.0,71.9 617.8,107.2 597.3,130.0 587.3,171.0 549.0,188.6 514.6,163.1 466.2,157.5 463.0,111.1 475.9,74.8 480.0,36.5 514.6,20.0" fill="#5fb5b0" opacity="0.55"/><polygon points="892.2,319.4 921.9,334.0 955.2,349.2 958.3,385.6 940.9,413.7 921.9,437.2 892.2,458.4 859.1,442.9 846.3,412.1 826.0,385.6 832.0,350.9 860.7,331.2" fill="#5fb5b0" opacity="0.55"/><polygon points="598.0,442.0 608.6,440.4 617.5,451.0 608.6,461.6 598.0,461.5 588.5,460.5 577.0,451.0 589.6,442.5" fill="#5fb5b0" opacity="0.55"/><polygon points="418.3,592.3 432.3,600.3 442.6,614.4 430.8,626.9 418.3,636.4 401.1,631.5 398.4,614.4 402.7,598.8" fill="#5fb5b0" opacity="0.55"/><polygon points="434.6,417.0 451.2,421.4 450.1,438.2 442.3,450.5 428.5,447.4 415.7,439.0 420.8,423.6" fill="#5fb5b0" opacity="0.55"/><polygon points="728.8,240.4 746.2,253.8 762.7,271.2 750.6,293.1 728.8,299.0 702.6,297.4 701.0,271.2 706.9,249.4" fill="#5fb5b0" opacity="0.55"/><polygon points="205.9,296.9 234.0,303.1 241.1,330.4 240.3,356.5 216.7,366.5 192.3,373.9 168.1,358.4 170.7,330.4 180.4,306.2" fill="#5fb5b0" opacity="0.55"/><polygon points="794.1,646.1 814.8,653.4 822.5,676.4 805.6,693.8 784.9,689.0 768.3,675.8 771.4,651.8" fill="#5fb5b0" opacity="0.55"/><polygon points="140.5,677.1 160.5,692.5 175.8,712.4 170.5,742.4 140.5,744.2 115.6,737.4 112.3,712.4 113.1,685.0" fill="#5fb5b0" opacity="0.55"/><polygon points="669.9,146.7 692.7,155.0 690.6,177.9 681.4,197.1 659.6,194.7 639.0,180.3 649.2,156.7" fill="#5fb5b0" opacity="0.55"/><polygon points="395.4,98.3 423.5,105.9 443.1,134.0 423.5,162.1 395.4,165.8 367.3,162.1 351.7,134.0 370.2,108.7" fill="#5fb5b0" opacity="0.55"/><polygon points="957.5,541.0 979.2,554.6 990.6,579.5 970.9,599.7 946.8,594.2 924.4,579.5 933.4,552.6" fill="#5fb5b0" opacity="0.55"/><polygon points="617.6,617.5 628.0,624.8 630.3,638.0 617.6,644.0 607.9,636.3 605.6,623.8" fill="#5fb5b0" opacity="0.55"/><polygon points="317.0,400.0 331.3,406.8 328.7,421.8 317.0,430.0 306.0,421.4 304.0,407.5" fill="#5fb5b0" opacity="0.55"/><polygon points="480.4,237.5 489.2,244.6 495.5,255.1 486.5,264.4 474.9,263.1 463.9,255.4 470.5,243.7" fill="#5fb5b0" opacity="0.55"/><polygon points="238.6,780.9 251.2,786.8 248.9,800.1 238.6,807.4 228.2,800.1 226.0,786.8" fill="#5fb5b0" opacity="0.55"/><polygon points="859.5,733.2 870.9,738.5 872.1,752.4 859.5,758.3 849.2,751.1 846.9,737.8" fill="#5fb5b0" opacity="0.55"/><polygon points="941.2,125.1 954.5,129.9 954.7,143.6 949.2,157.2 934.5,154.4 929.1,143.3 929.1,130.9" fill="#5fb5b0" opacity="0.55"/><polygon points="565.4,815.8 577.8,819.6 573.0,831.2 565.4,837.8 553.9,833.4 557.7,822.4" fill="#5fb5b0" opacity="0.55"/><polygon points="58.8,188.2 72.6,197.9 75.6,215.6 58.8,223.5 46.6,212.9 43.5,197.1" fill="#5fb5b0" opacity="0.55"/><polygon points="712.4,768.1 722.6,774.5 717.6,784.8 706.7,785.6 702.3,774.5" fill="#5fb5b0" opacity="0.55"/><polygon points="75.2,572.5 86.1,575.4 85.1,587.4 75.2,595.5 66.2,586.9 65.2,576.0" fill="#5fb5b0" opacity="0.55"/><polygon points="630.7,327.8 639.9,333.6 635.4,343.0 625.5,343.7 622.3,333.9" fill="#5fb5b0" opacity="0.55"/><polygon points="91.5,420.1 109.4,429.7 125.0,445.1 118.2,466.4 100.0,474.2 82.0,477.1 62.1,468.0 61.1,445.6 73.6,429.7" fill="#5fb5b0" opacity="0.25"/><polygon points="500.0,660.1 516.2,668.1 534.2,676.3 534.2,696.1 524.9,710.5 518.0,727.2 500.0,737.4 483.8,724.1 468.9,714.1 469.4,696.1 467.3,677.2 482.9,666.5" fill="#8fbf6a" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="683.0,503.9 704.6,501.9 717.0,519.6 714.4,539.2 717.0,558.8 706.5,580.0 683.0,576.5 663.4,573.2 654.1,555.9 639.9,539.2 649.0,519.6 665.4,508.7" fill="#4f8a4a" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="375.8,279.4 384.3,285.8 392.9,291.8 394.6,303.5 385.3,310.5 375.8,315.4 367.4,309.0 357.0,303.5 358.7,291.8 366.3,284.3" fill="#f3d38f" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="549.0,26.1 583.0,20.8 595.0,54.8 612.7,77.0 600.0,103.1 584.8,120.0 577.4,150.4 549.0,163.4 523.5,144.5 487.7,140.4 485.3,106.0 494.9,79.1 497.9,50.8 523.5,38.5" fill="#eef3f5" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="892.2,336.6 914.2,347.4 938.9,358.7 941.2,385.6 928.2,406.5 914.2,423.8 892.2,439.5 867.6,428.1 858.2,405.2 843.1,385.6 847.6,359.9 868.9,345.3" fill="#e6b872" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="598.0,444.3 605.9,443.1 612.5,451.0 605.9,458.8 598.0,458.8 591.0,458.1 582.5,451.0 591.8,444.7" fill="#8d9297" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="418.3,598.0 428.7,604.0 436.3,614.4 427.5,623.6 418.3,630.7 405.6,627.1 403.6,614.4 406.7,602.8" fill="#4f8a4a" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="434.6,421.6 446.9,424.9 446.1,437.3 440.3,446.4 430.1,444.1 420.6,437.8 424.4,426.5" fill="#f3d38f" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="728.8,248.4 741.7,258.3 753.9,271.2 744.9,287.4 728.8,291.8 709.3,290.7 708.2,271.2 712.6,255.1" fill="#8fbf6a" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="205.9,307.2 226.7,311.8 232.0,332.0 231.4,351.3 213.9,358.7 195.8,364.2 177.9,352.8 179.8,332.0 187.0,314.1" fill="#4f8a4a" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="794.1,652.3 809.4,657.7 815.1,674.7 802.6,687.6 787.3,684.1 775.0,674.3 777.3,656.5" fill="#8fbf6a" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="140.5,686.3 155.3,697.6 166.7,712.4 162.7,734.6 140.5,735.9 122.0,730.9 119.6,712.4 120.2,692.1" fill="#8d9297" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="669.9,153.6 686.8,159.8 685.2,176.7 678.4,190.9 662.3,189.1 647.0,178.4 654.6,161.0" fill="#eef3f5" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="395.4,107.5 416.2,113.2 430.7,134.0 416.2,154.8 395.4,157.5 374.6,154.8 363.1,134.0 376.7,115.3" fill="#eef3f5" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="957.5,549.0 973.6,559.1 982.0,577.5 967.4,592.5 949.6,588.4 933.0,577.5 939.6,557.6" fill="#e6b872" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="617.6,620.9 625.3,626.3 627.0,636.1 617.6,640.5 610.4,634.9 608.7,625.6" fill="#f3d38f" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="317.0,403.9 327.6,408.9 325.7,420.0 317.0,426.1 308.8,419.8 307.4,409.5" fill="#4f8a4a" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="480.4,241.2 486.9,246.4 491.6,254.2 484.9,261.1 476.3,260.1 468.2,254.4 473.0,245.8" fill="#8d9297" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="238.6,784.3 247.9,788.7 246.2,798.5 238.6,803.9 230.9,798.5 229.2,788.7" fill="#8fbf6a" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="859.5,736.3 868.0,740.2 868.8,750.5 859.5,754.9 851.8,749.5 850.1,739.7" fill="#f3d38f" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="941.2,129.1 951.0,132.7 951.2,142.8 947.1,152.9 936.2,150.8 932.3,142.6 932.2,133.4" fill="#8d9297" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="565.4,818.6 574.6,821.5 571.0,830.1 565.4,835.0 556.9,831.7 559.7,823.5" fill="#f3d38f" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="58.8,192.8 69.0,200.0 71.3,213.1 58.8,219.0 49.8,211.1 47.5,199.3" fill="#eef3f5" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="712.4,770.6 719.9,775.3 716.2,783.0 708.2,783.6 704.9,775.3" fill="#8fbf6a" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="75.2,574.9 83.3,577.0 82.5,585.9 75.2,591.9 68.5,585.5 67.8,577.5" fill="#8d9297" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="630.7,330.1 637.6,334.4 634.2,341.4 626.9,341.9 624.5,334.6" fill="#f3d38f" stroke="#2b3a3a" stroke-width="1.5"/><polygon points="91.5,428.1 104.7,435.2 116.3,446.6 111.3,462.4 97.8,468.2 84.5,470.3 69.7,463.6 69.0,447.0 78.3,435.2" fill="#8fbf6a" stroke="#2b3a3a" stroke-width="1.5" stroke-dasharray="5 4" fill-opacity=".35"/><circle cx="545.8" cy="585.0" r="3.7" fill="#5b6166"/><circle cx="551.0" cy="588.9" r="3.1" fill="#5b6166"/><circle cx="392.2" cy="317.0" r="2.6" fill="#5b6166"/><circle cx="356.2" cy="313.7" r="3.1" fill="#5b6166"/><circle cx="352.9" cy="277.8" r="2.6" fill="#5b6166"/><circle cx="395.4" cy="274.5" r="3.1" fill="#5b6166"/><circle cx="402.0" cy="297.4" r="2.1" fill="#5b6166"/><circle cx="349.7" cy="294.1" r="2.1" fill="#5b6166"/><circle cx="581.7" cy="640.5" r="2.6" fill="#5b6166"/><circle cx="343.1" cy="545.8" r="3.1" fill="#5b6166"/><circle cx="768.0" cy="451.0" r="3.7" fill="#5b6166"/><circle cx="480.4" cy="343.1" r="2.6" fill="#5b6166"/><circle cx="702.6" cy="362.7" r="3.1" fill="#5b6166"/><circle cx="251.6" cy="418.3" r="3.1" fill="#5b6166"/><circle cx="843.1" cy="539.2" r="2.6" fill="#5b6166"/><circle cx="189.5" cy="581.7" r="3.7" fill="#5b6166"/><circle cx="624.2" cy="232.0" r="3.1" fill="#5b6166"/><circle cx="303.9" cy="205.9" r="3.1" fill="#5b6166"/><circle cx="532.7" cy="205.9" r="2.6" fill="#5b6166"/><circle cx="820.3" cy="297.4" r="3.1" fill="#5b6166"/><rect x="261.4" y="522.9" width="5" height="5" fill="#a8743a"/><rect x="267.3" y="522.9" width="5" height="5" fill="#a8743a"/><rect x="273.2" y="522.9" width="5" height="5" fill="#a8743a"/><rect x="279.1" y="522.9" width="5" height="5" fill="#a8743a"/><rect x="261.4" y="529.4" width="5" height="5" fill="#a8743a"/><rect x="267.3" y="529.4" width="5" height="5" fill="#a8743a"/><rect x="273.2" y="529.4" width="5" height="5" fill="#a8743a"/><circle cx="555.6" cy="290.8" r="4" fill="#f2c14e" stroke="#3a2a14"/><circle cx="535.9" cy="254.9" r="4" fill="#f2c14e" stroke="#3a2a14"/><circle cx="562.1" cy="219.0" r="4" fill="#f2c14e" stroke="#3a2a14"/><circle cx="542.5" cy="186.3" r="4" fill="#f2c14e" stroke="#3a2a14"/><text x="545.9" y="254.9" class="sm">bell buoys</text><g transform="translate(375.8 328.4)" stroke="#ff6b4a" stroke-width="3"><line x1="-5" y1="-5" x2="5" y2="5"/><line x1="5" y1="-5" x2="-5" y2="5"/></g><g transform="translate(346.4 264.7)" stroke="#fff" stroke-width="3"><line x1="-5" y1="-5" x2="5" y2="5"/><line x1="5" y1="-5" x2="-5" y2="5"/></g><g transform="translate(405.2 269.6)" stroke="#fff" stroke-width="3"><line x1="-5" y1="-5" x2="5" y2="5"/><line x1="5" y1="-5" x2="-5" y2="5"/></g><g transform="translate(630.7 748.4)" stroke="#0d2b3a" stroke-width="3"><line x1="-5" y1="-5" x2="5" y2="5"/><line x1="5" y1="-5" x2="-5" y2="5"/></g><g transform="translate(173.2 173.2)" stroke="#0d2b3a" stroke-width="3"><line x1="-5" y1="-5" x2="5" y2="5"/><line x1="5" y1="-5" x2="-5" y2="5"/></g><g transform="translate(794.1 467.3)" stroke="#0d2b3a" stroke-width="3"><line x1="-5" y1="-5" x2="5" y2="5"/><line x1="5" y1="-5" x2="-5" y2="5"/></g><text x="598.0" y="476.1" class="isl">Whale Rock</text><text x="418.3" y="644.7" class="isl">Fern Isle</text><text x="434.6" y="461.7" class="isl">Palm Key</text><text x="728.8" y="308.1" class="isl">Gull Isle</text><text x="205.9" y="380.0" class="isl">Old Wood</text><text x="794.1" y="703.5" class="isl">Lamb Isle</text><text x="140.5" y="752.5" class="isl">Raven Crag</text><text x="669.9" y="206.8" class="isl">Frost Isle</text><text x="395.4" y="177.4" class="isl">Snowcap</text><text x="957.5" y="608.8" class="isl">Dune Isle</text><text x="565.4" y="849.0" class="isl">Sun Sandbar</text><text x="58.8" y="233.0" class="isl">Frostcap</text><text x="712.4" y="799.0" class="isl">Clover Isle</text><text x="75.2" y="604.2" class="isl">Grey Crag</text><text x="630.7" y="357.1" class="isl">Gull Key</text><circle cx="518.5" cy="664.1" r="6" fill="#ff6b4a" stroke="#fff" stroke-width="2"/><text x="500.0" y="652.1522875816994" class="port">Saltmere</text><circle cx="651.7" cy="561.1" r="6" fill="#ff6b4a" stroke="#fff" stroke-width="2"/><text x="683.0" y="491.9843137254902" class="port">Pinecove</text><circle cx="271.2" cy="545.8" r="6" fill="#ff6b4a" stroke="#fff" stroke-width="2"/><text x="271.2" y="569.8" class="port">Lanternhold</text><circle cx="395.1" cy="308.5" r="6" fill="#ff6b4a" stroke="#fff" stroke-width="2"/><text x="375.8" y="271.42614379084966" class="port">Coralhaven</text><circle cx="549.0" cy="168.0" r="6" fill="#ff6b4a" stroke="#fff" stroke-width="2"/><text x="549.0" y="178.859477124183" class="port">Mistreach</text><circle cx="849.5" cy="401.2" r="6" fill="#ff6b4a" stroke="#fff" stroke-width="2"/><text x="892.2" y="328.5803921568628" class="port">Sunspire</text><rect x="609.3" y="638.7" width="8" height="8" fill="#7a4b2e" stroke="#fff"/><text x="617.6" y="600.8960784313726" class="hut">Kelp Corner</text><text x="617.6" y="612.8960784313726" class="sm">buys fish</text><rect x="247.9" y="782.4" width="8" height="8" fill="#7a4b2e" stroke="#fff"/><text x="238.6" y="764.2960784313726" class="hut">Heron Rest</text><text x="238.6" y="776.2960784313726" class="sm">buys fish</text><rect x="326.5" y="416" width="8" height="8" fill="#7a4b2e" stroke="#fff"/><text x="317.0" y="383.8888888888889" class="hut">Birch Hollow</text><text x="317.0" y="395.8888888888889" class="sm">buys wood</text><rect x="841.9" y="733.3" width="8" height="8" fill="#7a4b2e" stroke="#fff"/><text x="859.5" y="715.2960784313726" class="hut">Drift Cay</text><text x="859.5" y="727.2960784313726" class="sm">buys wood</text><rect x="481.4" y="261.5" width="8" height="8" fill="#7a4b2e" stroke="#fff"/><text x="480.4" y="221.14248366013072" class="hut">Flint Key</text><text x="480.4" y="233.14248366013072" class="sm">buys stone</text><rect x="925.3" y="143.4" width="8" height="8" fill="#7a4b2e" stroke="#fff"/><text x="941.2" y="109.06209150326796" class="hut">Quarry Rock</text><text x="941.2" y="121.06209150326796" class="sm">buys stone</text><circle cx="119.6" cy="451.0" r="6" fill="#ff6b4a" stroke="#fff" stroke-width="2"/><text x="91.5" y="420.12418300653593" class="port">Granny’s Cove</text><text x="91.5" y="435.12418300653593" class="sm">hidden until verse 7</text><g transform="translate(451.0 709.2)"><circle r="13" fill="#173042" stroke="#ff6b4a" stroke-width="2"/><text y="5" class="verse">1</text></g><g transform="translate(634.0 539.2)"><circle r="13" fill="#173042" stroke="#ff6b4a" stroke-width="2"/><text y="5" class="verse">2</text></g><g transform="translate(258.2 490.2)"><circle r="13" fill="#173042" stroke="#ff6b4a" stroke-width="2"/><text y="5" class="verse">3</text></g><g transform="translate(411.8 297.4)"><circle r="13" fill="#173042" stroke="#ff6b4a" stroke-width="2"/><text y="5" class="verse">4</text></g><g transform="translate(473.9 111.1)"><circle r="13" fill="#173042" stroke="#ff6b4a" stroke-width="2"/><text y="5" class="verse">5</text></g><g transform="translate(830.1 398.7)"><circle r="13" fill="#173042" stroke="#ff6b4a" stroke-width="2"/><text y="5" class="verse">6</text></g><g transform="translate(91.5 490.2)"><circle r="13" fill="#173042" stroke="#ff6b4a" stroke-width="2"/><text y="5" class="verse">7</text></g><g transform="translate(955 930)"><polygon points="0,-30 9,0 0,-6 -9,0" fill="#fff"/><text y="22" class="port">N</text></g><g transform="translate(40 965)"><line x2="98.0" stroke="#fff" stroke-width="3"/><text y="-8" class="sm" style="text-anchor:start">300 m · about 1 min by fishing boat</text></g>
+</svg>
+<figcaption>The whole map, generated from the game's own map data and open from the start. Red dots are ports, brown squares single-hut islands that buy one kind of good. Coral circles mark the story verses 1–7. Crosses are fixed sunken chests: the coral one is Granny's, white ones lie on the reef, dark ones are deep wrecks that need a level 3 bell. Bottle riddles add more chests near any island. Granny's Cove (dashed) only appears on a full-moon night in verse 7. In the game there is no minimap: the sea chart (M) only shows what you have seen.</figcaption>
+</figure>
+<!-- /worldmap -->
+<h3>Finding your way without a minimap</h3>
+<ul>
+  <li>A compass strip at the top of the HUD, plus quest text that gives a direction (“north-east, past the twin rocks”).</li>
+  <li>Lighthouses with their own colours and rhythms: Saltmere's blinks red, Coralhaven's is steady white. You can steer by them at night.</li>
+  <li>Big landmarks you can see from far away: a whale-shaped rock, a volcano with a smoke plume, the fog bank in the north.</li>
+  <li>Harbor masters give directions to any port you've already heard of. A drawn sea chart opens on <kbd>M</kbd> and only shows what you've seen: a logbook, not a live map.</li>
+</ul>
+
+<h2 id="resources">Resources: fish, trade goods and finds</h2>
+<p>Everything takes hold slots: one unit is one slot, and tuna and timber take two. Fish spoil: each one remembers the day it was caught and is worth nothing once its days run out. The ice hold upgrade doubles those days.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Good</th><th>Kind</th><th>Base price</th><th>Comes from</th><th>Wanted in</th><th>Note</th></tr></thead><tbody id="goods"></tbody></table></div>
+<p><strong>Fishing:</strong> stop inside a ripple shoal and press <kbd>E</kbd>. A marker swings along a bar and you press again inside the green zone. The net upgrade widens the zone, and a perfect catch adds one fish. A shoal gives 3–5 casts, then moves on.</p>
+
+<h2 id="loot">Loot: what the sea gives you</h2>
+<p>Treasure spawns at random points in open water that you can't currently see, with at most 4 at a time near you. Each disappears after 1–2 in-game days. The spyglass upgrade lets you see the sparkle from further away. Rolls use one seeded random generator, so a reload can't be used to reroll a chest.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Source</th><th>Where &amp; when</th><th>Roll</th></tr></thead><tbody id="loot-t"></tbody></table></div>
+<p><strong>Cosmetics</strong> (sail colours, flags, figureheads, a ship cat) only come from chests and story rewards, never from shops, so exploring always has a reason.</p>
+
+<h2 id="trading">Trading: prices follow stock</h2>
+<p>Each city keeps a stock level for every good. The price comes from how far that stock is from its target. Selling raises the stock and lowers the price, and the stock drifts back 10% of the gap every in-game hour. So dumping 30 tuna in one port crashes the price, and spreading them out pays more.</p>
+<pre><code>price = base × cityMod × clamp((target / stock) ^ 0.6, 0.4, 2.5)
+cityMod: 0.7 where it's made · 1.4 where it's wanted · 1.0 elsewhere
+buy = price × 1.1   sell = price × 0.9   (Haggler perk and reputation narrow the gap)</code></pre>
+<h3>The first route: timber from Pinecove to Sunspire earns about 5 coins a unit</h3>
+<div class="bars" id="route"></div>
+<h3>Selling 30 salt in one go: each batch of 5 fetches less</h3>
+<div class="bars" id="dump"></div>
+<p><strong>Reputation</strong> (0–100 per city) comes from trading and missions there. A friend (30+) gets 5% better prices and more missions. An honored captain (70+) gets 10% better prices, the city's special shipyard upgrade and its story missions.</p>
+
+<h2 id="missions">Missions: short jobs from the board, one long story</h2>
+<p>Each notice board shows 3 offers, which change every dawn. They are built from the templates below, using the board's seed and the day number, so the save only stores accepted missions. The reward grows with distance and the value of the cargo.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Type</th><th>Example</th><th>Reward</th><th>What it adds</th></tr></thead><tbody id="mtypes"></tbody></table></div>
+<h3>The storyline: the lost shanty</h3>
+<p>Your grandmother was the best captain in these waters. She left you her little boat and the first line of a shanty. Each verse is a riddle about a place. Finding it teaches one new thing. Nothing is locked: you can sail anywhere from the start.</p>
+<ol class="verses" id="verses"></ol>
+
+<h2 id="ships">Ships: start small, buy bigger in Pinecove</h2>
+<p>You start with Granny's fishing boat. It's great at fishing but can barely be upgraded. The shipyard in Pinecove, a short sail from Saltmere, sells three bigger ships, each with its own upgrade limits. You own one ship at a time. The old one is traded in for 50% of its price plus 50% of its upgrades. Upgrades stay with the old ship, but cosmetics come along. The story needs a diving bell in verse 4, so you'll need at least a sloop by then.</p>
+<div class="scroll"><table><thead><tr><th>Ship</th><th>Price</th><th>Speed</th><th>HP</th><th>Hold</th><th>Repair</th><th>Sails</th><th>Rudder</th><th>Hull</th><th>Hold</th><th>Ice</th><th>Lantern</th><th>Spyglass</th><th>Net</th><th>Bell</th></tr></thead><tbody id="ships-t"></tbody></table></div>
+<p>The numbers under each part are the highest level that ship can reach.</p>
+<h3>Hull damage and repair</h3>
+<ul>
+  <li>Rocks, reefs and hitting a dock fast each cost 5–20 HP, depending on speed. Each hit also has a 10% chance to break a piece of pottery in the hold.</li>
+  <li><strong>At 0 HP the ship is damaged, not sunk.</strong> It sails at half speed and can only collect driftwood and fish it catches. It can still dock, trade and do missions, and it keeps its cargo.</li>
+  <li><strong>Emergency repair</strong> at sea, only at 0 HP: 3 wood (driftwood or timber) brings the hull back to 5 HP.</li>
+  <li><strong>Dock repair</strong>: each further HP costs 3 coins times the ship's repair factor. Shipyards charge half.</li>
+</ul>
+
+<h2 id="upgrades">Upgrades and captain perks</h2>
+<p>Parts are bought at ports and go from level 0 up to the ship's limit. The coin cost roughly doubles each level, and from level 2 a part also costs goods.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Lv 1</th><th>Lv 2</th><th>Lv 3</th></tr></thead><tbody id="ups"></tbody></table></div>
+<p><strong>Captain level</strong> grows from experience for everything you do: catches, sales, finds and missions. Each level gives you one perk, up to level 10:</p>
+<div class="grid" id="perks"></div>
+
+<h2 id="time">Day &amp; night: one day takes 16 minutes</h2>
+<div class="day" id="dayb"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Phase</th><th>What changes</th></tr></thead><tbody id="phases"></tbody></table></div>
+<p>A full moon comes every 8th night. Missions run on in-game days, and the clock only moves while the game tab is open, so nothing spoils while you're away.</p>
+
+<h2 id="save">Save state: everything lives in the browser</h2>
+<p>One JSON object goes into <code>localStorage</code> under <code>shanty.save.v1</code>. It is written every 10 seconds and when the page hides (<code>visibilitychange</code> / <code>pagehide</code>). Anything that can be rebuilt is left out: mission offers come from seed + day, and market stock is stored only for goods you've traded, then drifted back from its timestamp when you next arrive. The version number lets later builds convert old saves.</p>
+<p><button id="cp">Copy example</button></p>
+<pre><code id="json"></code></pre>
+<p><strong>Embedding:</strong> host the game on your own site and embed it with an <code>&lt;iframe&gt;</code>. Browsers keep an iframe's storage separate for each site it's embedded on, so saves follow your site. Add “Export save” and “Import save” buttons that copy and paste this JSON as text, so players can move between browsers.</p>
+</div>
+
+<footer>
+  <div class="wrap">
+    <h2>Decided</h2>
+    <ul>
+      <li>At 0 HP the ship sails at half speed and can only take driftwood and fish. An emergency repair to 5 HP costs 3 wood, and further repairs cost coins.</li>
+      <li>Time stops while the game is closed: no spoilage, no restocking, no expiring treasure.</li>
+      <li>The map is hand-made.</li>
+      <li>You start with a fishing boat and buy bigger ships at the Pinecove shipyard.</li>
+    </ul>
+    <p>Prices, timings and levels on this page are starting values to tune in playtests.</p>
+  </div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const cities = [
+  ['Saltmere','Starting harbor town on salt flats','Salt, sardines','Timber','Repair dock, sails, hold'],
+  ['Pinecove','Forest island of carpenters','Timber','Salt, cloth','Shipyard that sells ships, rudder, hull'],
+  ['Lanternhold','Stilt city with a night market','Lamp oil','Mackerel, glowsquid, spice','Lantern maker'],
+  ['Coralhaven','Village built on a reef','Pearls','Timber, pottery, grain','Diving bell'],
+  ['Mistreach','Foggy northern fjord','Wool cloth','Spice, lamp oil, salt','Ice-plated hull'],
+  ['Sunspire','Red-cliff desert port','Spice, pottery','Tuna, timber, cloth','Spyglass, figureheads'],
+];
+$('cities').innerHTML = cities.map(([n,d,m,w,s]) => `<div class="card"><h3>${n}</h3><p>${d}</p><p style="margin-top:8px"><span class="tag s">makes</span>${m}</p><p><span class="tag">wants</span>${w}</p><p style="margin-top:6px">${s}</p></div>`).join('');
+
+const goods = [
+  ['Sardine','fish',4,'Shallows anywhere','Sunspire','Spoils in 2 days'],
+  ['Mackerel','fish',9,'Open-sea shoals','Lanternhold','Spoils in 2 days'],
+  ['Tuna','fish',22,'Deep water, net Lv 2','Sunspire, Mistreach','2 slots, spoils in 3 days'],
+  ['Glowsquid','fish',35,'Anywhere, at night','Lanternhold','Spoils in 1 day'],
+  ['Golden carp','fish',120,'Reefs at dawn, rare','Coralhaven collector','Never spoils'],
+  ['Driftwood','wood',3,'Floats near coasts and reefs','Any port','Can be collected with a damaged ship. Used for repairs'],
+  ['Salt','trade',6,'Saltmere','Pinecove, Mistreach','Starter good'],
+  ['Timber','trade',10,'Pinecove','Saltmere, Coralhaven, Sunspire','2 slots, used for upgrades'],
+  ['Grain','trade',7,'Saltmere fields','Coralhaven','Cheap filler'],
+  ['Pottery','trade',14,'Sunspire','Coralhaven','Breaks in a hull hit (10%)'],
+  ['Wool cloth','trade',18,'Mistreach','Pinecove, Sunspire','Used for sail upgrades'],
+  ['Lamp oil','trade',20,'Lanternhold','Mistreach','Used for lantern upgrades'],
+  ['Spice','trade',30,'Sunspire','Mistreach, Lanternhold','Most valuable common good'],
+  ['Pearl','find',60,'Coralhaven, sunken chests','Sunspire pays most','Never spoils'],
+  ['Amber, brass compass','find',90,'Chests','Any port','Collectors pay a bonus'],
+];
+$('goods').innerHTML = goods.map(g => `<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td class="n">${g[2]}</td><td>${g[3]}</td><td>${g[4]}</td><td>${g[5]}</td></tr>`).join('');
+
+const loot = [
+  ['Floating crate','Open water, anytime','60% 2–5 common goods · 25% 20–60 coins · 10% a bottle · 5% a pearl or amber'],
+  ['Message in a bottle','Drifts near coasts','A riddle that marks a chest without telling you where. Starts a treasure mission'],
+  ['Sunken chest','Fixed spots from bottles and reefs; needs a diving bell','150–400 coins · 1–3 finds · 25% a cosmetic'],
+  ['Driftwood','Near coasts and reefs','1–3 driftwood. The only loot a damaged ship can take'],
+  ['Castaway on a sandbar','Rare, at dawn','Take them home: reputation plus a perk hint'],
+  ['Moonlit chest','Only on full-moon nights','A guaranteed cosmetic and 300+ coins'],
+];
+$('loot-t').innerHTML = loot.map(r => `<tr>${r.map((c,i)=>`<td>${i?c:`<b>${c}</b>`}</td>`).join('')}</tr>`).join('');
+
+// price model, as written in the formula above
+const price = (base, mod, target, stock) => base * mod * Math.min(2.5, Math.max(0.4, (target/stock) ** 0.6));
+const bar = (label, v, max, c) => `<div class="bar"><span>${label}</span><i class="${c||''}" style="width:${(v/max*100).toFixed(1)}%"></i><span>${v.toFixed(1)}</span></div>`;
+const buy = price(10, .7, 40, 40) * 1.1, sell = price(10, 1.4, 40, 40) * .9;
+$('route').innerHTML = bar('Buy in Pinecove', buy, 14) + bar('Sell in Sunspire', sell, 14, 'c') + bar('Profit per unit', sell - buy, 14);
+let stock = 40, rows = '';
+for (let b = 1; b <= 6; b++) { let sum = 0; for (let i = 0; i < 5; i++) { sum += price(6, 1.4, 40, stock) * .9; stock++; } rows += bar(`Batch ${b}`, sum / 5, 8, b === 1 ? 'c' : ''); }
+$('dump').innerHTML = rows;
+
+const mtypes = [
+  ['Delivery','15 timber to Sunspire within 3 days','Coins and reputation','Trade routes with a deadline'],
+  ['Fishing order','4 fresh tuna for the Lantern Feast','Coins and a shop discount','A reason to fish, and racing against spoilage'],
+  ['Courier','A sealed letter to Mistreach before dusk','Coins, lots of experience','Racing the clock, using wind and current'],
+  ['Landmark','“Sketch the whale-shaped rock”, sail close to it','A chart entry and experience','Exploring without a minimap'],
+  ['Treasure hunt','A bottle riddle points to a chest','The chest itself','Reading the world, and the diving bell'],
+  ['Escort','Lead a lost duckling boat home','Reputation and a cosmetic','Slow, gentle sailing'],
+  ['Night job','Light 3 harbor lanterns before midnight','Lamp oil and reputation','Night sailing, and the lantern'],
+  ['Rescue','Castaway sighted near the twin rocks','Reputation and a perk hint','Searching by description'],
+];
+$('mtypes').innerHTML = mtypes.map(r => `<tr>${r.map((c,i)=>`<td>${i?c:`<b>${c}</b>`}</td>`).join('')}</tr>`).join('');
+
+const verses = [
+  ['Where the salt hills shine and the gulls all cry, a crate of hope comes floating by.','Saltmere: tutorial. Steer, brake, haul in a crate, catch sardines, make your first sale.'],
+  ['Pine for pine and salt for salt, the cove will trade if you’re not at fault.','Pinecove: the first trade route and reputation. Reward: sails Lv 1 → 2.'],
+  ['When the sun goes down, the lanterns rise, follow the light where the squid-glow lies.','Lanternhold: sail at night and catch glowsquid. Needs a lantern.'],
+  ['Under the reef where the pearl-folk sleep, Granny’s bell went down so deep.','Coralhaven: the diving bell and your first sunken chest, which holds Granny’s compass.'],
+  ['North through the fog where the ice runs thin, ring the bells and the bells ring in.','Mistreach: steer by the sound of bell-buoys through fog. Needs a reinforced hull.'],
+  ['Red sails, hot sand, ride the spice-wind’s hand.','Sunspire: a spice delivery race with the trade wind behind you.'],
+  ['Sing all six at the full moon’s height, and the home that was hers will rise in sight.','Finale: three lighthouses point to an island that appears only at full-moon midnight. Granny’s cove becomes your home port, a place to decorate after the story.'],
+];
+$('verses').innerHTML = verses.map(([v,d]) => `<li><em>“${v}”</em>${d}</li>`).join('');
+
+const ups = [
+  ['Sails','+15% top speed','+30% · cloth','+50% · cloth'],
+  ['Rudder','+20% turning','+40% · timber','+60%, sail in reverse · timber'],
+  ['Hull plating','+30% HP','+60%, reef scrapes halved · timber','+100% · lamp oil'],
+  ['Hold','+25% slots','+50% · timber','+80% · timber'],
+  ['Ice hold','fish keep twice as long','fish never spoil · salt','—'],
+  ['Lantern','night sight 60 m (none: 25 m)','100 m · lamp oil','160 m, glowsquid come to you · oil'],
+  ['Spyglass','sparkles at 250 m (base 150 m)','400 m · pottery','chest hint · amber'],
+  ['Net','wider catch zone','catches tuna · cloth','+1 fish on a perfect catch · cloth'],
+  ['Diving bell','opens sunken chests','faster dives · timber','deep wrecks · pearls'],
+];
+const ships = [
+  ['Fishing boat (start)','—','5 kn, quick','60','16','×1','1','1','1','1','1','1','—','3','—'],
+  ['Sloop','1,200','7 kn, quick','100','28','×1.5','2','2','2','2','2','2','2','2','1'],
+  ['Merchant cog','3,000','5.5 kn, slow','180','60','×2','1','1','3','3','2','2','1','1','1'],
+  ['Schooner','5,500 + Honored in Pinecove','9 kn, medium','130','36','×2.5','3','3','2','2','2','3','3','2','3'],
+];
+$('ships-t').innerHTML = ships.map(r => `<tr>${r.map((c,i)=>`<td${i>2?' class="n"':''}>${i?c:`<b>${c}</b>`}</td>`).join('')}</tr>`).join('');
+$('ups').innerHTML = ups.map(r => `<tr>${r.map((c,i)=>`<td>${i?c:`<b>${c}</b>`}</td>`).join('')}</tr>`).join('');
+
+const perks = [
+  ['Haggler','Buy and sell spread 10% narrower'],['Old salt','Fish spoil 1 day later'],['Wind reader','+10% speed with the wind behind you'],
+  ['Lucky hook','15% chance of a bonus fish'],['Night owl','+30% lantern range'],['Beachcomber','Crates hold one more item'],
+  ['Silver tongue','Reputation gains +25%'],['Tough timbers','Repairs half price, emergency repair needs 2 wood'],['Shanty singer','Hum to calm storms and speed up the crew'],
+];
+$('perks').innerHTML = perks.map(([n,d]) => `<div class="card"><h3>${n}</h3><p>${d}</p></div>`).join('');
+
+const phases = [
+  ['Dawn',1,'#f6b38a','#3a2a14','Golden carp at reefs, castaways appear, notice boards refresh'],
+  ['Day',9,'#5fd3d8','#0d3b47','All shops open, best visibility, most shoals'],
+  ['Dusk',1,'#e07a3f','#fff','Bottle riddles that mention sunset come true, lighthouses light up'],
+  ['Night',5,'#1c3a6e','#fff','Shops close apart from Lanternhold’s night market and taverns. Sight shrinks to your lantern range, glowsquid come out, moonlit chests on full moons'],
+];
+$('dayb').innerHTML = phases.map(([n,m,bg,fg]) => `<div style="flex:${m};background:${bg};color:${fg}">${n} · ${m} min</div>`).join('');
+$('phases').innerHTML = phases.map(p => `<tr><td><b>${p[0]}</b></td><td>${p[4]}</td></tr>`).join('');
+
+// low-poly water mesh for the dusk scene: rows grow toward the camera
+{
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const ys = []; for (let y = 128; y < 700; y += 6 + (y - 128) * .07) ys.push(y); ys.push(712);
+  const C = 26, pts = ys.map((y, r) => Array.from({ length: C + 1 }, (_, c) => {
+    const k = r && r < ys.length - 1 ? 1 : 0, j = (y - 128) / 572;
+    return [c * 1200 / C + (c && c < C ? (rnd() - .5) * (16 + 30 * j) : 0), y + k * (rnd() - .5) * (3 + 14 * j)];
+  }));
+  const far = [150, 170, 165], near = [22, 60, 68];
+  let out = '';
+  for (let r = 0; r < ys.length - 1; r++) for (let c = 0; c < C; c++) {
+    const a = pts[r][c], b = pts[r][c + 1], d = pts[r + 1][c], e = pts[r + 1][c + 1];
+    const t = Math.min(1, ((a[1] - 128) / 572) ** .6);
+    const col = s => `rgb(${far.map((f, i) => Math.round((f + (near[i] - f) * t) * s)).join(',')})`;
+    const p = q => q.map(v => v.map(n => n.toFixed(1)).join(',')).join(' ');
+    const f1 = col(1.04 + rnd() * .1), f2 = col(.92 + rnd() * .08);
+    out += `<polygon points="${p([a, b, e])}" fill="${f1}" stroke="${f1}"/><polygon points="${p([a, e, d])}" fill="${f2}" stroke="${f2}"/>`;
+  }
+  $('mesh').innerHTML = out;
+}
+
+const save = {
+  v: 1, savedAt: '2026-12-23T14:20:00Z',
+  time: { day: 12, minute: 860 },
+  ship: { type: 'sloop', x: 412.5, z: -88.2, heading: 1.31, sails: 0.75, hull: 82 },
+  upgrades: { sails: 1, rudder: 0, hull: 1, hold: 2, ice: 0, lantern: 1, spyglass: 0, net: 1, bell: 0 },
+  cosmetics: { sail: 'cream', flag: 'coral-star', owned: ['cream', 'coral-star', 'ship-cat'] },
+  captain: { xp: 1840, level: 4, perks: ['haggler', 'oldSalt', 'nightOwl'] },
+  coins: 1240,
+  cargo: [{ id: 'salt', n: 12 }, { id: 'mackerel', n: 6, caughtDay: 11 }],
+  rep: { saltmere: 42, pinecove: 18 },
+  markets: { pinecove: { salt: { stock: 31, at: [12, 855] } } },
+  missions: { active: [{ id: 'pinecove-12-0', type: 'delivery', good: 'timber', n: 15, to: 'sunspire', dueDay: 15, reward: 180 }], done: 9 },
+  story: { verse: 2, flags: ['firstSale', 'metHarborMaster'] },
+  world: { seed: 7741, rng: 90321, treasures: [{ x: 530, z: 40, kind: 'crate', until: [13, 300] }], looted: ['chest-reef-2'], seen: ['saltmere', 'pinecove', 'whale-rock'] },
+  settings: { steering: 'keys', volume: 0.7 }
+};
+const txt = JSON.stringify(save, null, 2);
+$('json').textContent = txt;
+$('cp').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(txt); $('cp').textContent = 'Copied'; } catch { $('cp').textContent = 'Copy blocked, select the text below'; }
+});
+}
+</script>
+</body>
+</html>
